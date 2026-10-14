@@ -1,7 +1,8 @@
 import { arquivar } from "@/app/vagas/acoes";
 import BotaoDeEnviar from "@/components/BotaoDeEnviar";
+import type { Vaga } from "@/lib/tipos";
 
-export default function CardDeVaga({ vaga }) {
+export default function CardDeVaga({ vaga }: { vaga: Vaga }) {
   return (
     <article className="cartao">
       <h3>{vaga.titulo}</h3>

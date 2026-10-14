@@ -1,6 +1,7 @@
 "use server";
 
-import { buscarEmpresa } from "@/lib/api";
+import { buscarEmpresa, guardarVaga } from "@/lib/api";
+import { EsquemaDaVaga } from "@/lib/esquemas";
 import { porCampo, valoresDe } from "@/lib/formulario";
 import { Estado } from "@/lib/tipos";
 import { redirect } from "next/dist/client/components/navigation";
@@ -32,7 +33,7 @@ export async function criarVaga(
     id: crypto.randomUUID(),
     empresa: empresa.nome,
   };
-  guardarVaga(vaga);
+  await guardarVaga(vaga);
 
 revalidatePath("/vagas");
 

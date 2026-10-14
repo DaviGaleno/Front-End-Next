@@ -17,3 +17,4 @@ export function valoresDe(dados: FormData): Record<string, string> {
   }
 
   return valores;
+}

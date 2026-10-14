@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { EsquemaDeArquivar } from "@/lib/esquemas";
-import { arquivarVaga, buscarEmpresa } from "@/lib/api";
+import { EsquemaDaVaga, EsquemaDeArquivar } from "@/lib/esquemas";
+import { arquivarVaga, buscarEmpresa, guardarVaga } from "@/lib/api";
 import { Estado } from "@/lib/tipos";
 import { porCampo, valoresDe } from "@/lib/formulario";
 import { redirect } from "next/dist/client/components/navigation";
@@ -29,7 +29,7 @@ export async function criarVaga(
     id: crypto.randomUUID(),
     empresa: empresa.nome,
   };
-  guardarVaga(vaga);
+  await guardarVaga(vaga);
 
    revalidatePath("/vagas");
 

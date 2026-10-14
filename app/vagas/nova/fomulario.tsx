@@ -1,9 +1,11 @@
+"use client";
+
 import { Empresa, ESTADO_INICIAL } from "@/lib/tipos";
 import { useActionState } from "react";
 import { criarVaga } from "./acoes";
+import BotaoDeEnviar from "@/components/BotaoDeEnviar";
 
 export default function FormularioDeVaga({ empresas }: { empresas: Empresa[] }) {
-  
   const [estado, acaoDoForm] = useActionState(criarVaga, ESTADO_INICIAL);
 
   return (
@@ -35,9 +37,31 @@ export default function FormularioDeVaga({ empresas }: { empresas: Empresa[] }) 
         Aceita quem está começando
       </label>
 
-      {/* ...os outros campos, no mesmo desenho... */}
+      <label>
+        Área
+        <input name="area" defaultValue={estado.valores.area} />
+      </label>
+      {estado.erros.area && <p className="erro">{estado.erros.area}</p>}
 
-      <BotaoDeEnviar>Publicar vaga</BotaoDeEnviar>
+      <label>
+        Senioridade
+        <input name="senioridade" defaultValue={estado.valores.senioridade} />
+      </label>
+      {estado.erros.senioridade && <p className="erro">{estado.erros.senioridade}</p>}
+
+      <label>
+        Local
+        <input name="local" defaultValue={estado.valores.local} />
+      </label>
+      {estado.erros.local && <p className="erro">{estado.erros.local}</p>}
+
+      <label>
+        Descrição
+        <textarea name="descricao" defaultValue={estado.valores.descricao} />
+      </label>
+      {estado.erros.descricao && <p className="erro">{estado.erros.descricao}</p>}
+
+      <BotaoDeEnviar enviando="Publicando...">Publicar vaga</BotaoDeEnviar>
     </form>
   );
 }
