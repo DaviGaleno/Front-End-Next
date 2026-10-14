@@ -27,11 +27,21 @@ model Vaga {
   candidaturas    Candidatura[]
 }
 
+// ─── frente 2 ───────────────────────────────────────────────
+model Empresa {
+  slug      String   @id
+  nome      String
+  sobre     String
+  site      String
+  editadaEm DateTime @updatedAt
+}
+
 // ─── frente 3 ───────────────────────────────────────────────
 model Candidatura {
   id       String   @id @default(uuid())
   nome     String
   email    String
+  habilidades String @default("[]")
   vagaId   String
   vaga     Vaga     @relation(fields: [vagaId], references: [id])
   criadaEm DateTime @default(now())

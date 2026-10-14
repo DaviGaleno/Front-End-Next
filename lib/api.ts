@@ -1,23 +1,10 @@
 import type { Vaga, Empresa, Candidatura } from "@/lib/tipos";
 import { prisma } from "@/lib/prisma";
-
-const FONTE =
-  "https://raw.githubusercontent.com/Um-Leque-de-Tecnologia/lequedevagas-web/main/dados";
-
-const candidaturas: Candidatura[] = [];
-
-const CACHE_VAGAS = { next: { revalidate: 60, tags: ["vagas"] } };
-
-const CACHE_EMPRESAS = { next: { revalidate: 3600, tags: ["empresas"] } };
+import vagasPublicadas from "@/dados/vagas.json";
+import empresasPublicadas from "@/dados/empresas.json";
 
 async function buscarVagasPublicadas(): Promise<Vaga[]> {
-  const resposta = await fetch(`${FONTE}/vagas.json`, CACHE_VAGAS);
-
-  if (!resposta.ok) {
-    throw new Error(`vagas.json respondeu ${resposta.status}`);
-  }
-
-  return resposta.json();
+  return vagasPublicadas;
 }
 
 export async function listarVagas(): Promise<Vaga[]> {
@@ -67,11 +54,11 @@ export async function buscarVaga(id: string): Promise<Vaga | undefined> {
 }
 
 export async function listarEmpresas(): Promise<Empresa[]> {
-  const resposta = await fetch(`${FONTE}/empresas.json`, CACHE_EMPRESAS);
-  if (!resposta.ok) {
-    throw new Error(`empresas.json respondeu ${resposta.status}`);
-  }
-  return resposta.json();
+  const editadas = await prisma.empresa.findMany();
+  const publicadas: Empresa[] = empresasPublicadas;
+  const empresasPorSlug = new Map(publicadas.map((empresa) => [empresa.slug, empresa]));
+  for (const empresa of editadas) empresasPorSlug.set(empresa.slug, empresa);
+  return [...empresasPorSlug.values()];
 }
 
 export async function guardarVaga(vaga: Vaga): Promise<void> {
@@ -79,10 +66,22 @@ export async function guardarVaga(vaga: Vaga): Promise<void> {
 }
 
 export async function buscarEmpresa(slug: string): Promise<Empresa | undefined> {
-  const empresas = await listarEmpresas();
-  return empresas.find((empresa) => empresa.slug === slug);
+  const editada = await prisma.empresa.findUnique({ where: { slug } });
+  if (editada) return editada;
+
+  const publicadas = await listarEmpresas();
+  return publicadas.find((empresa) => empresa.slug === slug);
 }
 
-export function guardarCandidatura(candidatura: Candidatura) {
-  candidaturas.push(candidatura);
+export async function guardarCandidatura(candidatura: Candidatura): Promise<void> {
+  await prisma.candidatura.create({
+    data: {
+      id: candidatura.id,
+      vagaId: candidatura.vagaId,
+      nome: candidatura.nome,
+      email: candidatura.email,
+      habilidades: JSON.stringify(candidatura.habilidades),
+      criadaEm: new Date(candidatura.enviadaEm),
+    },
+  });
 }

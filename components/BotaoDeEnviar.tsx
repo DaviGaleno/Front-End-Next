@@ -4,10 +4,13 @@ import { useFormStatus } from "react-dom";
 
 type Props = {
   children: React.ReactNode;
-  enviando: string;
+  enviando?: string;
 };
 
-export default function BotaoDeEnviar({ children, enviando }: Props) {
+export default function BotaoDeEnviar({
+  children,
+  enviando = "Enviando...",
+}: Props) {
   const { pending } = useFormStatus();
 
   return (
