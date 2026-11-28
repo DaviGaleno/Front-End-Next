@@ -12,6 +12,11 @@ export const EsquemaDaVaga = z.object({
   aceitaIniciante: z.literal("on").optional().transform((v) => v === "on"),
 });
 
+export const EsquemaDaEmpresa = z.object({
+  nome: z.string().min(1, "Informe o nome da empresa."),
+  sobre: z.string().min(1, "Informe a descrição da empresa."),
+});
+
 export const EsquemaDeArquivar = z.object({
   id: z.string().min(1, "Vaga não informada."),
 });

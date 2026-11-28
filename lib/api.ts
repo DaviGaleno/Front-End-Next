@@ -90,3 +90,13 @@ export async function buscarEmpresa(slug: string): Promise<Empresa | undefined> 
   const publicadas = await listarEmpresas();
   return publicadas.find((empresa) => empresa.slug === slug);
 }
+
+/** As vagas de UMA pessoa. O `_count` pede ao banco só o NÚMERO de
+    candidaturas de cada uma, sem trazer as linhas. */
+export async function listarVagasDoAutor(autorId: string) {
+  return prisma.vaga.findMany({
+    where: { autorId, arquivada: false },
+    orderBy: { criadaEm: "desc" },
+    include: { _count: { select: { candidaturas: true } } },
+  });
+}

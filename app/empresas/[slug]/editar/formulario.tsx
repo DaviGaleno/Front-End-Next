@@ -12,7 +12,7 @@ export default function FormularioDaEmpresa({ empresa }: { empresa: Empresa }) {
   // mexendo no HTML da página.
   const acaoComSlug = salvarEmpresa.bind(null, empresa.slug);
 
-  const [estado, acaoDoForm] = useActionState(acaoComSlug, ESTADO_INICIAL);
+  const [estado, acaoDoForm, enviando] = useActionState(acaoComSlug, ESTADO_INICIAL);
 
   return (
     <form action={acaoDoForm} className="form">
@@ -30,7 +30,7 @@ export default function FormularioDaEmpresa({ empresa }: { empresa: Empresa }) {
       </label>
       {estado.erros.sobre && <p className="erro">{estado.erros.sobre}</p>}
 
-      <BotaoDeEnviar>Salvar</BotaoDeEnviar>
+      <BotaoDeEnviar enviando={enviando ? "Salvando..." : "Salvar"}>Salvar</BotaoDeEnviar>
 
       {/* O recado geral. role="status" faz o leitor de tela anunciar a
           mudança — quem não está olhando a tela precisa saber que salvou. */}
@@ -39,4 +39,5 @@ export default function FormularioDaEmpresa({ empresa }: { empresa: Empresa }) {
       )}
     </form>
   );
+  
 }

@@ -46,7 +46,7 @@ export default async function PaginaDaEmpresa({ params }: Props) {
 
       {/* AbasDaEmpresa continua cliente, continua com useState("sobre").
           A aula 03 fica inteira de pé: só a origem dos dados mudou. */}
-      <AbasDaEmpresa empresa={empresa} vagas={vagasDaEmpresa} />
+      <AbasDaEmpresa sobre={empresa.sobre} vagas={vagasDaEmpresa} />
     </section>
   );
 }

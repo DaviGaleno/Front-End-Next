@@ -31,7 +31,7 @@ export async function enviarCandidatura(
   if (!vaga) {
     return { ok: false, erros: {}, valores, mensagem: "Essa vaga não existe mais." };
   }
-
+  
   guardarCandidatura({
     ...analise.data,
     habilidades,
