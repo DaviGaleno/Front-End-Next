@@ -14,17 +14,24 @@ export default async function Empresas() {
     <section>
       <h1>Empresas</h1>
 
-      <ul className="lista">
+      <ul className="grid gap-3">
         {empresas.map((empresa) => {
+          /* A contagem é feita no servidor a partir das vagas carregadas. */
           const quantas = vagas.filter(
             (vaga) => vaga.empresaSlug === empresa.slug,
           ).length;
 
           return (
-            <li key={empresa.slug}>
-              <Link href={`/empresas/${empresa.slug}`}>
-                {empresa.nome}
-                <span>
+            <li
+              key={empresa.slug}
+              className="rounded-xl border border-borda transition-colors hover:border-borda-campo"
+            >
+              <Link
+                href={`/empresas/${empresa.slug}`}
+                className="block px-4 py-3.5 no-underline"
+              >
+                <span className="font-semibold">{empresa.nome}</span>
+                <span className="block text-sm text-suave">
                   {quantas === 1 ? "1 vaga aberta" : `${quantas} vagas abertas`}
                 </span>
               </Link>

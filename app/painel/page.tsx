@@ -9,25 +9,25 @@ import { arquivar } from "@/app/vagas/acoes";
 
 export const metadata: Metadata = { title: "Minha área · Leque de Vagas" };
 
+// O mesmo desenho do CardDeVaga do passo 2: quem já viu o mural reconhece.
+const CARTAO = "rounded-xl border border-borda transition-colors hover:border-borda-campo";
+const LINK_DO_CARTAO = "block px-4 py-3.5 no-underline";
+
 export default async function Painel() {
   const quem = await usuarioAtual();
-
   /* O proxy já mandou para /entrar quem não tem crachá. Isto cobre o outro
      caso: crachá válido de alguém que não existe mais no banco. */
   if (!quem) redirect("/entrar");
-
   return (
     <section>
       <h1>Olá, {quem.nome}</h1>
-
       {quem.papel === "empresa" ? (
         <PainelDaEmpresa quem={quem} />
       ) : (
         <PainelDaCandidata quem={quem} />
       )}
-
-      <form action={sair}>
-        <BotaoDeEnviar enviando="Saindo…">Sair</BotaoDeEnviar>
+      <form action={sair} className="mt-8">
+        <BotaoDeEnviar variante="secundario" enviando="Saindo…">Sair</BotaoDeEnviar>
       </form>
     </section>
   );
@@ -39,33 +39,38 @@ async function PainelDaEmpresa({ quem }: { quem: Quem }) {
     quem.empresaSlug ? buscarEmpresa(quem.empresaSlug) : undefined,
     listarVagasDoAutor(quem.id),
   ]);
-
   return (
     <>
-      <p className="numeros">
+      <p className="text-sm text-suave">
         Você publica pela {empresa?.nome ?? quem.empresaSlug} ·{" "}
-        <Link href={`/empresas/${quem.empresaSlug}/editar`}>editar o perfil</Link>
+        <Link href={`/empresas/${quem.empresaSlug}/editar`} className="text-principal">
+          editar o perfil
+        </Link>
       </p>
-
       <h2>Suas vagas</h2>
       {vagas.length === 0 ? (
         <p>
           Nenhuma vaga publicada por você. <Link href="/vagas/nova">Publicar a primeira</Link>
         </p>
       ) : (
-        <ul className="lista">
+        <ul className="grid gap-3">
           {vagas.map((vaga) => (
-            <li key={vaga.id} className="cartao">
-              <Link href={`/vagas/${vaga.id}`}>
-                {vaga.titulo}
-                <span>{vaga._count.candidaturas} candidatura(s)</span>
+            <li key={vaga.id} className={`${CARTAO} flex flex-wrap items-center justify-between gap-2 pr-4`}>
+              <Link href={`/vagas/${vaga.id}`} className={LINK_DO_CARTAO}>
+                <span className="font-semibold">{vaga.titulo}</span>
+                <span className="block text-sm text-suave">
+                  {vaga._count.candidaturas === 1
+                    ? "1 candidatura"
+                    : `${vaga._count.candidaturas} candidaturas`}
+                </span>
               </Link>
-
               {/* Frente 4 · o botão mora AQUI, e não no mural: o mural é
                   igual para todo mundo (○), e o botão é de uma pessoa só. */}
-              <form action={arquivar} className="arquivar">
+              <form action={arquivar} className="pb-3.5 sm:pb-0">
                 <input type="hidden" name="id" value={vaga.id} />
-                <BotaoDeEnviar enviando="Arquivando…">Arquivar</BotaoDeEnviar>
+                <BotaoDeEnviar variante="perigo" enviando="Arquivando…">
+                  Arquivar
+                </BotaoDeEnviar>
               </form>
             </li>
           ))}
@@ -78,7 +83,6 @@ async function PainelDaEmpresa({ quem }: { quem: Quem }) {
 /* Frente 3 · o painel de quem se candidata: as candidaturas DELA. */
 async function PainelDaCandidata({ quem }: { quem: Quem }) {
   const candidaturas = await listarCandidaturasDe(quem.id);
-
   return (
     <>
       <h2>Suas candidaturas</h2>
@@ -87,12 +91,12 @@ async function PainelDaCandidata({ quem }: { quem: Quem }) {
           Nenhuma ainda. <Link href="/vagas">Ver as vagas</Link>
         </p>
       ) : (
-        <ul className="lista">
+        <ul className="grid gap-3">
           {candidaturas.map((c) => (
-            <li key={c.id} className="cartao">
-              <Link href={`/vagas/${c.vaga.id}`}>
-                {c.vaga.titulo}
-                <span>
+            <li key={c.id} className={CARTAO}>
+              <Link href={`/vagas/${c.vaga.id}`} className={LINK_DO_CARTAO}>
+                <span className="font-semibold">{c.vaga.titulo}</span>
+                <span className="block text-sm text-suave">
                   {c.vaga.empresa} · enviada em {c.criadaEm.toLocaleDateString("pt-BR")}
                 </span>
               </Link>
