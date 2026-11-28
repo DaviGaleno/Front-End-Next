@@ -16,7 +16,8 @@ export default async function Empresas() {
 
       <ul className="grid gap-3">
         {empresas.map((empresa) => {
-          /* A contagem é feita no servidor a partir das vagas carregadas. */
+          /* A contagem é conta, feita no servidor, e não um campo do JSON:
+             número guardado desencontra do array na primeira vaga nova. */
           const quantas = vagas.filter(
             (vaga) => vaga.empresaSlug === empresa.slug,
           ).length;
@@ -26,11 +27,9 @@ export default async function Empresas() {
               key={empresa.slug}
               className="rounded-xl border border-borda transition-colors hover:border-borda-campo"
             >
-              <Link
-                href={`/empresas/${empresa.slug}`}
-                className="block px-4 py-3.5 no-underline"
-              >
+              <Link href={`/empresas/${empresa.slug}`} className="block px-4 py-3.5 no-underline">
                 <span className="font-semibold">{empresa.nome}</span>
+                {/* A linha de baixo era #a1a1aa: 2,56 : 1 no claro. */}
                 <span className="block text-sm text-suave">
                   {quantas === 1 ? "1 vaga aberta" : `${quantas} vagas abertas`}
                 </span>
