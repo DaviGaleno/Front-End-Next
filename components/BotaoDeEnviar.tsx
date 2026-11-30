@@ -1,18 +1,24 @@
 "use client";
 
+import type { ComponentProps } from "react";
 import { useFormStatus } from "react-dom";
+import Botao from "@/components/ui/Botao";
 
-type Props = {
+export default function BotaoDeEnviar({
+  children,
+  enviando = "Enviando…",
+  variante,
+}: {
   children: React.ReactNode;
-  enviando: string;
-};
-
-export default function BotaoDeEnviar({ children, enviando }: Props) {
+  enviando?: string;
+  // A variante passa direto para o Botao: o "Arquivar" do painel é perigo,
+  // o "Publicar" continua primário. Quem escolhe a cara é o Botao.
+  variante?: ComponentProps<typeof Botao>["variante"];
+}) {
   const { pending } = useFormStatus();
-
   return (
-    <button type="submit" disabled={pending}>
+    <Botao type="submit" variante={variante} disabled={pending}>
       {pending ? enviando : children}
-    </button>
+    </Botao>
   );
 }
