@@ -43,4 +43,5 @@ export type Candidatura = {
   email: string;
   habilidades: string[];
   enviadaEm: string;
+  pessoaId?: string | null;
 };

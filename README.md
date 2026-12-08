@@ -29,19 +29,20 @@ As frentes sÃ£o partes do mesmo produto: compartilham tipos, dados, rotas e ba
 - PersistÃªncia local com SQLite e Prisma para vagas criadas, empresas editadas, candidaturas e arquivamento.
 - PÃ¡ginas institucionais e navegaÃ§Ã£o pelo App Router.
 
-### SituaÃ§Ã£o e prÃ³ximos passos
+### Situação e próximos passos
 
-O projeto estÃ¡ em desenvolvimento contÃ­nuo conforme o curso. O briefing descreve entregas progressivas; por isso, nem todos os itens previstos para as prÃ³ximas etapas estÃ£o implementados ainda.
+A frente 4 recebeu os filtros compartilháveis pela URL, os chips acessíveis, os números da API e os caminhos de arquivamento e desistência previstos no curso. A integração ponta a ponta depende das outras frentes migrarem suas consultas para a API.
 
-Os próximos passos são finalizar a integração do catálogo com a API do curso, configurar o Tailwind 4 e os tokens do design system, concluir a adaptação das telas à API e preparar a publicação na Vercel.
+**Dependências encontradas nesta cópia:** as páginas e ações do painel importam `lib/sessao.ts`, `app/painel/acoes.ts`, `lib/api.ts` e `components/ui/Botao.tsx`, mas parte desses módulos não está presente na referência `main` consultada. A ação de desistir da frente 4 usa a sessão esperada da aula 7 e requer essa integração para funcionar no painel.
 
-**Importante:** a autenticação e o controle de permissões já foram integrados. O catálogo ainda usa fontes locais e Prisma em outras operações; a persistência não está pronta para uso em produção na Vercel.
+O encerramento da aula 11 também pede remover Prisma, conferir build e lint e publicar. A remoção de Prisma depende das migrações das outras frentes e ainda não foi feita nesta cópia.
 
 ## Tecnologias
 
 - Next.js 16 com App Router
 - React 19 e TypeScript
 - CSS
+- Tailwind CSS 4
 - Prisma e SQLite
 - Zod para validaÃ§Ã£o de formulÃ¡rios
 
@@ -121,3 +122,34 @@ O schema Prisma reÃºne os modelos compartilhados de vaga, empresa e candidatur
 - [IntroduÃ§Ã£o ao Next.js â€” aulas e materiais](https://aulas.umlequedetecnologia.com.br/cursos/introducao-nextjs)
 - [Briefing e rubrica do projeto](https://cdn.aulas.umlequedetecnologia.com.br/public/introducao-nextjs/projeto/brief.html)
 - [Projeto de referÃªncia do curso](https://github.com/Um-Leque-de-Tecnologia/lequedevagas-web)
+
+## O design do projeto
+
+As cores usam tokens funcionais em `app/globals.css`, para manter contraste nos temas claro e escuro.
+
+| Token | Uso | Claro | Escuro |
+| --- | --- | --- | --- |
+| `fundo` | Fundo da página | `#ffffff` | `#09090b` |
+| `superficie` | Campos e esqueletos | `#f4f4f5` | `#18181b` |
+| `borda` | Separadores | `#e4e4e7` | `#27272a` |
+| `borda-campo` | Borda de campos | `#71717a` | `#71717a` |
+| `principal` | Texto principal | `#18181b` | `#fafafa` |
+| `suave` | Texto secundário | `#52525b` | `#a1a1aa` |
+| `sucesso` / `sucesso-fundo` | Estado positivo | `#166534` / `#dcfce7` | `#bbf7d0` / `#14532d` |
+| `erro` | Erros e ações destrutivas | `#be123c` | `#fda4af` |
+| `foco` | Indicador de foco | `#6d28d9` | `#a78bfa` |
+
+## Decisões da frente 4
+
+- Documentação interativa: [API do Leque de Vagas](https://aulas.umlequedetecnologia.com.br/api/leque-de-vagas/docs).
+- Busca, área e oportunidade para iniciantes ficam nos parâmetros `busca`, `area` e `iniciante` da URL, para que um link preserve os filtros.
+- O catálogo lê as contagens agregadas de `GET /numeros`; a etiqueta de cache é `vagas`.
+- Arquivar usa `PATCH` e fica no painel da empresa. A ação busca a vaga e confere a autoria antes de gravar.
+- Desistir usa `DELETE /candidaturas/{id}` e confere a pessoa dona da candidatura antes de gravar.
+- O nome da equipe para a API é `front-end-next`, baseado no repositório `Front-End-Next`.
+
+## O que falta integrar
+
+A listagem e o painel das empresas ainda leem dados locais e Prisma. O mural, o painel da empresa e o painel de candidaturas precisam migrar suas consultas para a API nas frentes 1, 2 e 3 para que os filtros, números, arquivamento e desistência usem uma única fonte.
+
+O painel desta cópia importa módulos de sessão e ações da aula 7 que não estão presentes na referência `main` consultada. A ação de desistir fica pronta na frente 4, mas precisa desses módulos da frente 3 para funcionar no painel.

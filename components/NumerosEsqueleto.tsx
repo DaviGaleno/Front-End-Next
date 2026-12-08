@@ -1,7 +1,8 @@
 export default function NumerosEsqueleto() {
   return (
-    <p className="numeros esqueleto motion-safe:animate-pulse" aria-hidden="true">
-      &nbsp;
-    </p>
+    <p
+      className="h-5 max-w-80 rounded-md bg-superficie motion-safe:animate-pulse"
+      aria-hidden="true"
+    />
   );
 }

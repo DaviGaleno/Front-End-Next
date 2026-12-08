@@ -31,3 +31,11 @@ export function podeCandidatar(quem: Quem | null): quem is Quem {
 export function podeArquivar(quem: Quem | null, vaga: { autorId: string | null }): boolean {
   return quem !== null && vaga.autorId === quem.id;
 }
+
+/** Desistir de uma candidatura: só a pessoa que se candidatou. (frente 4) */
+export function podeDesistir(
+  quem: Quem | null,
+  candidatura: { pessoaId: string | null },
+): boolean {
+  return quem !== null && candidatura.pessoaId === quem.id;
+}

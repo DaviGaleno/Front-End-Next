@@ -4,7 +4,7 @@ export default async function NumerosDoCatalogo() {
   const numeros = await buscarNumeros();
 
   return (
-    <p className="numeros text-suave">
+    <p className="text-sm text-suave">
       <strong>{numeros.total}</strong> vagas abertas ·{" "}
       <strong>{numeros.aceitamIniciante}</strong> aceitam quem está começando
     </p>

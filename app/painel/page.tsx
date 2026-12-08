@@ -4,7 +4,9 @@ import { redirect } from "next/navigation";
 import { usuarioAtual, type Quem } from "@/lib/sessao";
 import { buscarEmpresa, listarCandidaturasDe, listarVagasDoAutor } from "@/lib/api";
 import BotaoDeEnviar from "@/components/BotaoDeEnviar";
+import DesistirDaCandidatura from "@/components/DesistirDaCandidatura";
 import { sair } from "./acoes";
+import { desistir } from "./acoes-frente-4";
 import { arquivar } from "@/app/vagas/acoes";
 
 export const metadata: Metadata = { title: "Minha área · Leque de Vagas" };
@@ -93,13 +95,17 @@ async function PainelDaCandidata({ quem }: { quem: Quem }) {
       ) : (
         <ul className="grid gap-3">
           {candidaturas.map((c) => (
-            <li key={c.id} className={CARTAO}>
+            <li key={c.id} className={`${CARTAO} flex flex-wrap items-center justify-between gap-2`}>
               <Link href={`/vagas/${c.vaga.id}`} className={LINK_DO_CARTAO}>
                 <span className="font-semibold">{c.vaga.titulo}</span>
                 <span className="block text-sm text-suave">
                   {c.vaga.empresa} · enviada em {c.criadaEm.toLocaleDateString("pt-BR")}
                 </span>
               </Link>
+              <DesistirDaCandidatura
+                acao={desistir.bind(null, c.id)}
+                pergunta={`Desistir da candidatura a "${c.vaga.titulo}"?`}
+              />
             </li>
           ))}
         </ul>

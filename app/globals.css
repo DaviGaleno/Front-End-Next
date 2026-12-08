@@ -1,8 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  --color-fundo: #ffffff;
+  --color-superficie: #f4f4f5;
+  --color-borda: #e4e4e7;
+  --color-borda-campo: #71717a;
+  --color-principal: #18181b;
+  --color-suave: #52525b;
+  --color-sucesso: #166534;
+  --color-sucesso-fundo: #dcfce7;
+  --color-erro: #be123c;
+  --color-foco: #6d28d9;
+}
+
+@layer base {
+  :root { color-scheme: light dark; }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-fundo: #09090b;
+      --color-superficie: #18181b;
+      --color-borda: #27272a;
+      --color-borda-campo: #71717a;
+      --color-principal: #fafafa;
+      --color-suave: #a1a1aa;
+      --color-sucesso: #bbf7d0;
+      --color-sucesso-fundo: #14532d;
+      --color-erro: #fda4af;
+      --color-foco: #a78bfa;
+    }
+  }
+
+  h1 {
+    font-size: var(--text-3xl);
+    line-height: var(--text-3xl--line-height);
+    font-weight: var(--font-weight-bold);
+    margin-bottom: --spacing(4);
+  }
+
+  h2 {
+    font-size: var(--text-xl);
+    line-height: var(--text-xl--line-height);
+    font-weight: var(--font-weight-semibold);
+    margin-block: --spacing(6) --spacing(2);
+  }
+
+  p { margin-block: --spacing(3); }
+  main a { text-decoration: underline; text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--color-foco); outline-offset: 2px; }
+}
+
 body {
   margin: 0;
   min-height: 100vh;
-  background: #09090b;
-  color: #fafafa;
+  background: var(--color-fundo);
+  color: var(--color-principal);
   font-family: system-ui, sans-serif;
   line-height: 1.6;
 }
@@ -57,36 +109,7 @@ a { color: inherit; }
   color: #bbf7d0;
 }
 
-.numeros { color: #a1a1aa; font-size: 14px; }
-.text-suave { color: #a1a1aa; }
-
 /* ---------- filtros e abas (aula 03) ---------- */
-
-.filtros { display: grid; gap: 12px; margin: 16px 0; }
-.filtros input {
-  padding: 10px 12px;
-  border: 1px solid #27272a;
-  border-radius: 10px;
-  background: #18181b;
-  color: inherit;
-  font: inherit;
-}
-
-.chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.chip, .chips li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border: 1px solid #27272a;
-  border-radius: 999px;
-  background: transparent;
-  color: #a1a1aa;
-  font: inherit;
-  cursor: pointer;
-}
-.chip[aria-pressed="true"] { border-color: #fafafa; color: #fafafa; }
-.chip:focus-visible { outline: 2px solid #fafafa; outline-offset: 3px; }
 
 .abas { display: flex; gap: 8px; margin: 16px 0; }
 .aba {
@@ -144,15 +167,6 @@ a { color: inherit; }
 .texto-legal { max-width: 60ch; }
 
 /* Rótulo que existe para o leitor de tela e não para os olhos. */
-.sr-only {
-  position: absolute;
-  width: 1px; height: 1px;
-  padding: 0; margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* ---------- esperas visíveis (aula 04) ----------
    O dado passou a vir de fora, e com isso apareceu a espera. Todo esqueleto
    daqui existe para ocupar MAIS OU MENOS a altura do conteúdo real: se o
@@ -179,14 +193,3 @@ a { color: inherit; }
 
 /* O fallback dos números: mesma altura da linha real, para a listagem de
    baixo não se mexer no instante em que a contagem chega. */
-.numeros.esqueleto {
-  display: block;
-  height: 22px;
-  max-width: 320px;
-  border-radius: 6px;
-  background: #18181b;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .numeros.esqueleto { animation: pulsa 1.2s ease-in-out infinite; }
-}

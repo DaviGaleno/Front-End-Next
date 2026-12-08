@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { listarVagas } from "@/lib/api";
+import { buscarNumeros, listarVagas } from "@/lib/api";
 import MuralDeVagas from "@/components/MuralDeVagas";
 import NumerosDoCatalogo from "@/components/NumerosDoCatalogo";
 import NumerosEsqueleto from "@/components/NumerosEsqueleto";
@@ -22,6 +22,6 @@ export default function Vagas() {
 }
 
 async function ListagemDeVagas() {
-  const vagas = await listarVagas();
-  return <MuralDeVagas vagas={vagas} />;
+  const [vagas, numeros] = await Promise.all([listarVagas(), buscarNumeros()]);
+  return <MuralDeVagas vagas={vagas} vagasPorArea={numeros.porArea} />;
 }

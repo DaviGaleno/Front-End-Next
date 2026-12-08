@@ -65,6 +65,16 @@ export function arquivarVaga(id: string) {
   return gravar<Vaga>("PATCH", `/vagas/${encodeURIComponent(id)}`, { arquivada: true });
 }
 
+/** A ação de desistir precisa saber quem é a pessoa dona da candidatura. */
+export function buscarCandidatura(id: string): Promise<Candidatura | undefined> {
+  return ler<Candidatura>(`/candidaturas/${encodeURIComponent(id)}`, "candidaturas");
+}
+
+/** Desiste de uma candidatura sem apagar as demais da pessoa. */
+export function apagarCandidatura(id: string) {
+  return gravar<null>("DELETE", `/candidaturas/${encodeURIComponent(id)}`);
+}
+
 
 async function buscarVagasPublicadas(): Promise<Vaga[]> {
   const resposta = await fetch(`${FONTE}/vagas.json`, CACHE_VAGAS);
