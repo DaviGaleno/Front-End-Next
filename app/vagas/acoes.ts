@@ -1,8 +1,10 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { EsquemaDaVaga, EsquemaDeArquivar } from "@/lib/esquemas";
-import { arquivarVaga, buscarEmpresa, guardarVaga } from "@/lib/api";
+import { arquivarVaga, buscarEmpresa, buscarVagaParaArquivar, guardarVaga } from "@/lib/api";
+import { usuarioAtual } from "@/lib/sessao";
+import { podeArquivar } from "@/lib/permissoes";
 import { Estado } from "@/lib/tipos";
 import { porCampo, valoresDe } from "@/lib/formulario";
 import { redirect } from "next/dist/client/components/navigation";
@@ -43,7 +45,14 @@ export async function arquivar(dados: FormData) {
     throw new Error(analise.error.issues[0]?.message ?? "Vaga inválida.");
   }
 
-  await arquivarVaga(analise.data.id);
+  const [quem, vaga] = await Promise.all([
+    usuarioAtual(),
+    buscarVagaParaArquivar(analise.data.id),
+  ]);
+  if (!vaga || !podeArquivar(quem, { autorId: vaga.autorId ?? null })) return;
 
-  revalidatePath("/vagas");
+  const resultado = await arquivarVaga(vaga.id);
+  if (!resultado.ok) return;
+
+  updateTag("vagas");
 }

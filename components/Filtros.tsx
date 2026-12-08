@@ -23,12 +23,13 @@ export default function Filtros({  busca,
         onChange={(e) => aoMudarBusca(e.target.value)}
       />
 
-      <div className="chips">
+      <div className="chips" role="group" aria-label="Filtrar por área">
         {areas.map((nome) => (
           <button
             key={nome}
             type="button"
-            className={nome === area ? "chip ativo" : "chip"}
+            className="chip"
+            aria-pressed={nome === area}
             onClick={() => aoMudarArea(nome)}
           >
             {nome}

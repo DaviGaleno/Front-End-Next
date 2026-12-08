@@ -1,10 +1,79 @@
-import type { Vaga, Empresa, Candidatura } from "@/lib/tipos";
+﻿import type { Vaga, Empresa, Candidatura, Numeros } from "@/lib/tipos";
 import { prisma } from "@/lib/prisma";
-import vagasPublicadas from "@/dados/vagas.json";
-import empresasPublicadas from "@/dados/empresas.json";
+
+const FONTE =
+  "https://raw.githubusercontent.com/Um-Leque-de-Tecnologia/lequedevagas-web/main/dados";
+
+const criadas: Vaga[] = [];
+const arquivadas = new Set<string>();
+const candidaturas: Candidatura[] = [];
+const editadas = new Map<string, Empresa>();
+
+
+const CACHE_VAGAS = { next: { revalidate: 60, tags: ["vagas"] } };
+
+const CACHE_EMPRESAS = { next: { revalidate: 3600, tags: ["empresas"] } };
+
+// API oficial do projeto; o nome da equipe corresponde ao repositÃ³rio GitHub.
+const API = "https://aulas.umlequedetecnologia.com.br/api/leque-de-vagas/equipe/front-end-next";
+
+async function ler<T>(caminho: string, etiqueta: string): Promise<T | undefined> {
+  const resposta = await fetch(`${API}${caminho}`, {
+    next: { revalidate: 60, tags: [etiqueta] },
+  });
+  if (resposta.status === 404) return undefined;
+  if (!resposta.ok) throw new Error(`GET ${caminho} respondeu ${resposta.status}`);
+  return resposta.json();
+}
+
+type ResultadoDaGravacao<T> =
+  | { ok: true; dado: T }
+  | { ok: false; status: number; erros: Record<string, string>; mensagem: string };
+
+async function gravar<T>(metodo: string, caminho: string, corpo?: unknown): Promise<ResultadoDaGravacao<T>> {
+  const resposta = await fetch(`${API}${caminho}`, {
+    method: metodo,
+    headers: { "Content-Type": "application/json" },
+    body: corpo === undefined ? undefined : JSON.stringify(corpo),
+  });
+  if (resposta.status >= 500) throw new Error(`${metodo} ${caminho} respondeu ${resposta.status}`);
+  if (resposta.status === 204) return { ok: true, dado: null as T };
+  const corpoDaResposta = await resposta.json();
+  if (resposta.ok) return { ok: true, dado: corpoDaResposta };
+  return {
+    ok: false,
+    status: resposta.status,
+    erros: corpoDaResposta.campos ?? {},
+    mensagem: corpoDaResposta.erro ?? "NÃ£o foi possÃ­vel concluir a solicitaÃ§Ã£o.",
+  };
+}
+
+/** Os nÃºmeros vÃªm agregados do backend, sem baixar as vagas para contÃ¡-las. */
+export async function buscarNumeros(): Promise<Numeros> {
+  const numeros = await ler<Numeros>("/numeros", "vagas");
+  if (!numeros) throw new Error("GET /numeros respondeu 404");
+  return numeros;
+}
+
+/** A busca da API inclui a vaga arquivada e seu autor para validar a permissÃ£o. */
+export function buscarVagaParaArquivar(id: string): Promise<Vaga | undefined> {
+  return ler<Vaga>(`/vagas/${encodeURIComponent(id)}`, "vagas");
+}
+
+/** A API altera apenas o campo arquivada e mantÃ©m a vaga no banco. */
+export function arquivarVaga(id: string) {
+  return gravar<Vaga>("PATCH", `/vagas/${encodeURIComponent(id)}`, { arquivada: true });
+}
+
 
 async function buscarVagasPublicadas(): Promise<Vaga[]> {
-  return vagasPublicadas;
+  const resposta = await fetch(`${FONTE}/vagas.json`, CACHE_VAGAS);
+
+  if (!resposta.ok) {
+    throw new Error(`vagas.json respondeu ${resposta.status}`);
+  }
+
+  return resposta.json();
 }
 
 export async function listarVagas(): Promise<Vaga[]> {
@@ -27,42 +96,21 @@ export async function listarVagas(): Promise<Vaga[]> {
   return [...criadas, ...publicadas.filter((vaga) => !idsNoBanco.has(vaga.id))];
 }
 
-export async function arquivarVaga(id: string): Promise<void> {
-  const existente = await prisma.vaga.findUnique({ where: { id } });
-
-  if (existente) {
-    await prisma.vaga.update({
-      where: { id },
-      data: { arquivada: true },
-    });
-    return;
-  }
-
-  const publicada = (await buscarVagasPublicadas()).find((vaga) => vaga.id === id);
-  if (!publicada) {
-    throw new Error(`A vaga ${id} não existe mais.`);
-  }
-
-  await prisma.vaga.create({
-    data: { ...publicada, arquivada: true },
-  });
-}
-
 export async function buscarVaga(id: string): Promise<Vaga | undefined> {
   const vagas = await listarVagas();
   return vagas.find((vaga) => vaga.id === id);
 }
 
 export async function listarEmpresas(): Promise<Empresa[]> {
-  const editadas = await prisma.empresa.findMany();
-  const publicadas: Empresa[] = empresasPublicadas;
-  const empresasPorSlug = new Map(publicadas.map((empresa) => [empresa.slug, empresa]));
-  for (const empresa of editadas) empresasPorSlug.set(empresa.slug, empresa);
-  return [...empresasPorSlug.values()];
+  const resposta = await fetch(`${FONTE}/empresas.json`, CACHE_EMPRESAS);
+  if (!resposta.ok) {
+    throw new Error(`empresas.json respondeu ${resposta.status}`);
+  }
+  return resposta.json();
 }
 
-export async function guardarVaga(vaga: Vaga): Promise<void> {
-  await prisma.vaga.create({ data: vaga });
+export function guardarVaga(vaga: Vaga) {
+  criadas.unshift(vaga);
 }
 
 export async function buscarEmpresa(slug: string): Promise<Empresa | undefined> {
@@ -73,15 +121,12 @@ export async function buscarEmpresa(slug: string): Promise<Empresa | undefined> 
   return publicadas.find((empresa) => empresa.slug === slug);
 }
 
-export async function guardarCandidatura(candidatura: Candidatura): Promise<void> {
-  await prisma.candidatura.create({
-    data: {
-      id: candidatura.id,
-      vagaId: candidatura.vagaId,
-      nome: candidatura.nome,
-      email: candidatura.email,
-      habilidades: JSON.stringify(candidatura.habilidades),
-      criadaEm: new Date(candidatura.enviadaEm),
-    },
+/** As vagas de UMA pessoa. O `_count` pede ao banco sÃ³ o NÃšMERO de
+    candidaturas de cada uma, sem trazer as linhas. */
+export async function listarVagasDoAutor(autorId: string) {
+  return prisma.vaga.findMany({
+    where: { autorId, arquivada: false },
+    orderBy: { criadaEm: "desc" },
+    include: { _count: { select: { candidaturas: true } } },
   });
 }

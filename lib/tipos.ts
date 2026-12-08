@@ -8,6 +8,16 @@ export type Vaga = {
   local: string;
   aceitaIniciante: boolean;
   descricao: string;
+  autorId?: string | null;
+  arquivada?: boolean;
+};
+
+export type Numeros = {
+  total: number;
+  aceitamIniciante: number;
+  arquivadas: number;
+  porArea: Record<string, number>;
+  porSenioridade: Record<string, number>;
 };
 
 export type Empresa = {

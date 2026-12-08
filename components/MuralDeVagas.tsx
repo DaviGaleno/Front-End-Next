@@ -32,7 +32,7 @@ export default function MuralDeVagas({ vagas }: { vagas: Vaga[] }) {
         areas={areas}
       />
 
-      <p className="numeros">
+      <p className="numeros text-suave" aria-live="polite">
         <strong>{visiveis.length}</strong> de {vagas.length} vagas ·{" "}
         <strong>{aceitamIniciante}</strong> aceitam quem está começando
       </p>

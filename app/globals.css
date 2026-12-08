@@ -58,6 +58,7 @@ a { color: inherit; }
 }
 
 .numeros { color: #a1a1aa; font-size: 14px; }
+.text-suave { color: #a1a1aa; }
 
 /* ---------- filtros e abas (aula 03) ---------- */
 
@@ -84,7 +85,8 @@ a { color: inherit; }
   font: inherit;
   cursor: pointer;
 }
-.chip.ativo { border-color: #fafafa; color: #fafafa; }
+.chip[aria-pressed="true"] { border-color: #fafafa; color: #fafafa; }
+.chip:focus-visible { outline: 2px solid #fafafa; outline-offset: 3px; }
 
 .abas { display: flex; gap: 8px; margin: 16px 0; }
 .aba {
@@ -183,5 +185,8 @@ a { color: inherit; }
   max-width: 320px;
   border-radius: 6px;
   background: #18181b;
-  animation: pulsa 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .numeros.esqueleto { animation: pulsa 1.2s ease-in-out infinite; }
 }

@@ -1,13 +1,13 @@
-generator client {
+﻿generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"          // um arquivo no projeto: zero serviço para subir
+  provider = "sqlite"          // um arquivo no projeto: zero serviÃ§o para subir
   url      = env("DATABASE_URL")
 }
 
-// ─── frente 1 ───────────────────────────────────────────────
+// â”€â”€â”€ frente 1 â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 model Vaga {
   id              String   @id @default(uuid())
   titulo          String
@@ -18,16 +18,23 @@ model Vaga {
   local           String
   aceitaIniciante Boolean  @default(false)
   descricao       String
-  criadaEm        DateTime @default(now())   // o banco carimba; ninguém manda
+  criadaEm        DateTime @default(now())   // o banco carimba; ninguÃ©m manda
 
   // frente 4
   arquivada       Boolean  @default(false)
 
-  // frente 3 — o outro lado da relação
+  // frente 3 â€” o outro lado da relaÃ§Ã£o
   candidaturas    Candidatura[]
+
+  // frente 1 â€” quem publicou. OPCIONAL: as vagas criadas antes de hoje
+  // nÃ£o tÃªm dono, e a tabela precisa continuar aceitando essas linhas.
+
+  autorId         String?
+  autor           Pessoa?  @relation(fields: [autorId], references: [id])
 }
 
-// ─── frente 2 ───────────────────────────────────────────────
+
+// â”€â”€â”€ frente 2 â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 model Empresa {
   slug      String   @id
   nome      String
@@ -36,7 +43,7 @@ model Empresa {
   editadaEm DateTime @updatedAt
 }
 
-// ─── frente 3 ───────────────────────────────────────────────
+// â”€â”€â”€ frente 3 â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 model Candidatura {
   id       String   @id @default(uuid())
   nome     String
@@ -45,4 +52,24 @@ model Candidatura {
   vagaId   String
   vaga     Vaga     @relation(fields: [vagaId], references: [id])
   criadaEm DateTime @default(now())
+
+  pessoaId String?
+  pessoa   Pessoa?  @relation(fields: [pessoaId], references: [id])
+}
+
+enum Papel {
+  candidata
+  empresa
+}
+
+model Pessoa {
+  id          String  @id @default(uuid())
+  nome        String
+  email       String  @unique      // Ã© o login: dois iguais nÃ£o podem existir
+  senhaHash   String               // nunca a senha: o que o bcrypt devolveu
+  papel       Papel   @default(candidata)
+  empresaSlug String?              // sÃ³ quem Ã© "empresa": por qual ela fala
+
+  vagas        Vaga[]               // frente 1 â€” o outro lado da relaÃ§Ã£o
+  candidaturas Candidatura[]        // frente 3
 }

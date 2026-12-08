@@ -13,18 +13,8 @@ export const EsquemaDaVaga = z.object({
 });
 
 export const EsquemaDaEmpresa = z.object({
-  nome: z.string().min(2, "O nome precisa ter pelo menos 2 caracteres."),
-  sobre: z.string()
-    .min(40, "Conte um pouco mais: pelo menos 40 caracteres.")
-    .max(600, "Passou de 600 caracteres."),
-  site: z.string().url("Precisa ser um endereço completo, com https://."),
-});
-
-// ─── FRENTE 3 ──────────────────────────────────────────────────────────
-export const EsquemaDaCandidatura = z.object({
-  vagaId: z.string().min(1),
-  nome:   z.string().min(3, "Diga o seu nome completo."),
-  email:  z.string().email("Esse e-mail não parece válido."),
+  nome: z.string().min(1, "Informe o nome da empresa."),
+  sobre: z.string().min(1, "Informe a descrição da empresa."),
 });
 
 export const EsquemaDeArquivar = z.object({

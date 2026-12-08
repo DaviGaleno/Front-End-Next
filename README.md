@@ -1,167 +1,123 @@
-# Leque de Vagas
+﻿# Leque de Vagas
 
-Projeto de referência do curso **Introdução ao Next.js** (NickDev). Um mural de
-vagas de tecnologia para quem está migrando de carreira.
+AplicaÃ§Ã£o web de vagas de tecnologia para pessoas que estÃ£o migrando de carreira. O objetivo Ã© ajudar a encontrar oportunidades de entrada com mais rapidez, usando busca, filtros por Ã¡rea e informaÃ§Ãµes claras sobre senioridade, local de trabalho e aceitaÃ§Ã£o de iniciantes.
 
-Este repositório está **no estado esperado depois dos desafios das aulas 01 a
-04**. Ele existe para você comparar com o seu: abrir um arquivo, ver como ficou
-aqui e entender por que. Não é para clonar e entregar — o que vale nota é o
-seu, com os seus dados e as suas decisões.
+Este Ã© o projeto em equipe desenvolvido para o curso [IntroduÃ§Ã£o ao Next.js](https://aulas.umlequedetecnologia.com.br/cursos/introducao-nextjs), a partir do briefing da professora. O produto tem quatro frentes de trabalho, com responsabilidades individuais e cÃ³digo integrado no mesmo repositÃ³rio.
 
-## Rodar
+**RepositÃ³rio da equipe:** [DaviGaleno/Front-End-Next](https://github.com/DaviGaleno/Front-End-Next)
 
-```bash
-npm install
-npm run db:migrate
-npm run dev
-```
+## Equipe e frentes
 
-Abre em <http://localhost:3000>. Precisa de Node 20 ou mais novo.
+| Integrante | Frente | Responsabilidade |
+| --- | --- | --- |
+| Cinthya Alves | 1 â€” Vaga | Dados, exibiÃ§Ã£o, detalhes e publicaÃ§Ã£o de vagas |
+| Elyaquim | 2 â€” Empresa | Perfil da empresa, abas e ediÃ§Ã£o de informaÃ§Ãµes |
+| JoÃ£o Victor | 3 â€” Pessoa e candidatura | FormulÃ¡rio e envio de candidaturas |
+| Davi Galeno | 4 â€” Busca e nÃºmeros | Busca, filtros e contagens do catÃ¡logo |
 
-Antes de rodar as migrations, crie `.env` copiando [.env.example](./.env.example).
-O `npm run build` e o `npm run dev` **buscam os dados pela rede**, do próprio
-repositório no GitHub (veja `lib/api.ts`), e aplicam as migrations do SQLite.
-Sem internet, o build não passa — e isso é sobre o projeto, não sobre a sua
-máquina.
+As frentes sÃ£o partes do mesmo produto: compartilham tipos, dados, rotas e banco de dados, e precisam funcionar juntas.
 
-## Quanto tempo uma vaga nova leva para aparecer
+## Funcionalidades implementadas
 
-**No pior caso, pouco mais de um minuto depois do push.** O `revalidate` das
-vagas é de 60 segundos, então a página serve a cópia guardada por até um minuto
-antes de buscar de novo. Some a isso o tempo que o `raw.githubusercontent.com`
-leva para servir o arquivo novo. As empresas usam `revalidate: 3600` — uma hora
-—, porque empresa muda muito menos que vaga.
+- CatÃ¡logo com 12 vagas iniciais e cinco empresas, mantidos nos arquivos JSON em [`dados/`](./dados/).
+- Listagem com busca por tÃ­tulo ou empresa, filtro por Ã¡rea e contagens de vagas e oportunidades para iniciantes.
+- PÃ¡gina de detalhes da vaga, descriÃ§Ã£o expansÃ­vel e opÃ§Ã£o de copiar o link.
+- FormulÃ¡rio para publicar uma vaga, com validaÃ§Ã£o e gravaÃ§Ã£o no banco.
+- Perfil da empresa com informaÃ§Ãµes, vagas relacionadas, abas e formulÃ¡rio para editar o perfil.
+- FormulÃ¡rio de candidatura com validaÃ§Ã£o de nome e e-mail e seleÃ§Ã£o de habilidades.
+- Arquivamento de vagas por Server Action; vagas arquivadas deixam de aparecer no catÃ¡logo.
+- PersistÃªncia local com SQLite e Prisma para vagas criadas, empresas editadas, candidaturas e arquivamento.
+- PÃ¡ginas institucionais e navegaÃ§Ã£o pelo App Router.
 
-## O que tem aqui, aula por aula
+### SituaÃ§Ã£o e prÃ³ximos passos
 
-**Aula 01 — fundamentos.** O componente como peça reutilizável, JSX, rota por
-pasta e CSS comum. `app/layout.tsx`, `components/Cabecalho.tsx`,
-`app/page.tsx`, `app/sobre/page.tsx`, `app/globals.css`.
+O projeto estÃ¡ em desenvolvimento contÃ­nuo conforme o curso. O briefing descreve entregas progressivas; por isso, nem todos os itens previstos para as prÃ³ximas etapas estÃ£o implementados ainda.
 
-**Aula 02 — roteamento com App Router.** Rota dinâmica com `[id]` e `params`
-que chega como Promise. Os arquivos cujo nome já é a instrução: `layout`
-aninhado em `app/vagas/`, `loading`, `error` e `not-found` — e o `not-found` da
-raiz, que é outro. Route group `(institucional)`, que dá layout a `/termos` e
-`/privacidade` sem entrar na URL. Navegação com `Link`, e `usePathname` no
-`MenuLink` para o item ativo.
+Os próximos passos são finalizar a integração do catálogo com a API do curso, configurar o Tailwind 4 e os tokens do design system, concluir a adaptação das telas à API e preparar a publicação na Vercel.
 
-**Aula 03 — a página que responde.** A fronteira entre servidor e navegador, e
-`useState`. As páginas continuam de servidor; só os pedaços que precisam de
-memória levam `"use client"`:
+**Importante:** a autenticação e o controle de permissões já foram integrados. O catálogo ainda usa fontes locais e Prisma em outras operações; a persistência não está pronta para uso em produção na Vercel.
 
-| Arquivo | Que forma de estado ensina |
+## Tecnologias
+
+- Next.js 16 com App Router
+- React 19 e TypeScript
+- CSS
+- Prisma e SQLite
+- Zod para validaÃ§Ã£o de formulÃ¡rios
+
+## Executar localmente
+
+Requisitos: Node.js 20 ou superior e npm.
+
+1. Clone o repositÃ³rio e instale as dependÃªncias:
+
+   ```bash
+   git clone https://github.com/DaviGaleno/Front-End-Next.git
+   cd Front-End-Next
+   npm install
+   ```
+
+2. Crie o arquivo `.env` a partir do exemplo. No PowerShell:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+   Em macOS ou Linux:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   O exemplo configura o SQLite local com `DATABASE_URL="file:./dev.db"`. NÃ£o envie o `.env` para o Git.
+
+3. Aplique as migrations e inicie o servidor:
+
+   ```bash
+   npm run db:migrate
+   npm run dev
+   ```
+
+4. Abra <http://localhost:3000>.
+
+O comando `npm run dev` tambÃ©m aplica as migrations pendentes antes de iniciar o Next.js.
+
+## Comandos Ãºteis
+
+| Comando | DescriÃ§Ã£o |
 | --- | --- |
-| `components/DescricaoDaVaga.tsx` | booleano, com estado derivado do texto |
-| `components/BotaoCopiarLink.tsx` | estado + API que só existe no navegador |
-| `components/AbasDaEmpresa.tsx` | estado que é **texto**, não booleano |
-| `components/FormularioDeCandidatura.tsx` | campo controlado, lista e conta de "pode enviar" |
-| `components/MuralDeVagas.tsx` | estado no pai comum, filtro derivado |
-| `components/Filtros.tsx` | **nenhum** — recebe e avisa |
+| `npm run dev` | Aplica migrations pendentes e inicia o modo de desenvolvimento |
+| `npm run db:migrate` | Cria/aplica migrations durante o desenvolvimento |
+| `npm run build` | Aplica migrations pendentes e gera o build de produÃ§Ã£o |
+| `npm run start` | Inicia o servidor de produÃ§Ã£o apÃ³s o build |
 
-Conte de novo: `app/vagas/page.tsx`, `app/vagas/[id]/page.tsx` e
-`app/empresas/[slug]/page.tsx`, e nenhuma delas leva `"use client"`.
+## Rotas principais
 
-**Aula 04 — o dado sai de dentro do projeto.** Os arrays de `data/*.ts`
-viraram `dados/*.json` buscados por rede, e os tipos ficaram sozinhos em
-`lib/tipos.ts`. O que isso trouxe:
-
-| Onde | O que ensina |
+| Rota | ConteÃºdo |
 | --- | --- |
-| `lib/api.ts` | o único arquivo com `fetch` e com a URL; `revalidate`, `tags` e a conferência de `resposta.ok` |
-| `app/vagas/[id]/page.tsx` | `generateStaticParams` — uma página por vaga, gerada no build |
-| `app/empresas/[slug]/page.tsx` | `generateMetadata` por empresa, e `Promise.all` para não esperar duas vezes |
-| `app/empresas/page.tsx` | `export const metadata` fixo, porque rota sem `[param]` não precisa de função |
-| `app/vagas/page.tsx` | **deixou de ser `async`**: quem busca são os filhos, cada um no seu `<Suspense>` |
-| `components/NumerosDoCatalogo.tsx` | o `await` mora no componente que espera, não na página |
-| `app/vagas/[id]/loading.tsx` | esqueleto do tamanho do conteúdo real |
-| `app/vagas/[id]/error.tsx` | rede que caiu — em português, com botão de tentar de novo |
+| `/` | PÃ¡gina inicial |
+| `/vagas` | CatÃ¡logo, busca, filtro, contagens e arquivamento |
+| `/vagas/[id]` | Detalhes da vaga e formulÃ¡rio de candidatura |
+| `/vagas/nova` | PublicaÃ§Ã£o de vaga |
+| `/empresas` | Lista de empresas |
+| `/empresas/[slug]` | Perfil da empresa e suas vagas |
+| `/empresas/[slug]/editar` | EdiÃ§Ã£o do perfil da empresa |
+| `/sobre`, `/termos`, `/privacidade` | PÃ¡ginas institucionais |
 
-Na frente 4, `MuralDeVagas` continua guardando busca e área, e `Filtros` continua
-controlado pelo pai. Os números e resultados filtrados são derivados desses
-estados; a página usa Suspense separado para números e listagem.
+## OrganizaÃ§Ã£o do projeto
 
-**Frente 4 — desafios das aulas 05 e 06.** A Server Action valida o ID,
-arquiva a vaga e invalida `/vagas`. Na aula 05 o arquivamento fica em memória;
-na aula 06 ele passa para o campo `Vaga.arquivada` no SQLite. Como este projeto
-mantém as vagas iniciais em JSON, a primeira vez que uma dessas vagas é
-arquivada ela também é registrada no banco já com `arquivada: true`.
-
-O schema Prisma é compartilhado pela equipe. O `schema.prisma` desta cópia local
-contém apenas o model mínimo `Vaga` para desenvolver a frente 4; ao integrar com
-as outras frentes, preserve os models e relações delas e combine uma migration
-única com quem mantém o banco. Não substitua o schema compartilhado pelo desta
-cópia local.
-
-## O que NÃO tem, de propósito
-
-Se você achar que está faltando, provavelmente está — mas na aula seguinte.
-
-- **Tailwind.** CSS comum até a aula 08.
-- **Autenticação de verdade.** O formulário de candidatura guarda o que você
-  digita só na memória da aba. Nada é enviado, nada é salvo. Aula 07.
-- **Server Actions.** O formulário não escreve em lugar nenhum: aula 05.
-- **Autenticação de verdade.** O formulário de candidatura guarda o que você
-  digita só na memória da aba. Nada é enviado, nada é salvo. Aula 07.
-
-## Detalhes que costumam pegar
-
-**`error.tsx` recebe `retry`, não `reset`.** O nome mudou no Next 16 e o antigo
-não existe mais — tutorial (ou material de aula) que mostra `reset` é de outra
-versão. Conferido em `node_modules/next/dist/docs`, que é a documentação da
-versão instalada aqui. Está em `app/vagas/[id]/error.tsx`.
-
-**`notFound()` e `error.tsx` não são a mesma coisa.** `notFound()` é para o que
-**não existe** — o endereço está errado e recarregar não ajuda. O `error.tsx` é
-para o que **falhou** — a rede caiu, e tentar de novo pode funcionar. Trocar um
-pelo outro é dizer à pessoa a coisa errada sobre o que ela deve fazer agora.
-
-**`id` é texto.** O que vem da URL é sempre texto, então `"id": "1"` e não
-`"id": 1`. Comparar `"1" === 1` dá falso, e o `find` não acha nada.
-
-**Os dois JSON combinam na mão.** Todo `empresaSlug` de `dados/vagas.json` tem
-que existir como `slug` em `dados/empresas.json`, escrito igual. Quando
-desencontram, a listagem mostra a empresa e a página dela dá 404 — e o erro
-aparece longe de onde foi criado.
-
-**JSON não perdoa o que o TypeScript perdoava.** Chave sem aspas, vírgula
-sobrando no último item, comentário: nada disso passa. Se o editor não pintar o
-erro, valide o arquivo antes do push — o erro que aparece depois, no terminal
-de quem clonou, é bem menos claro.
-
-## Estrutura
-
-```
-app/
-├── layout.tsx                     moldura do site + cabeçalho
-├── page.tsx                       /
-├── not-found.tsx                  404 do site inteiro
-├── globals.css
-├── sobre/page.tsx                 /sobre
-├── (institucional)/               route group — não entra na URL
-│   ├── layout.tsx
-│   ├── termos/page.tsx            /termos
-│   └── privacidade/page.tsx       /privacidade
-├── vagas/
-│   ├── layout.tsx                 moldura da área de vagas
-│   ├── loading.tsx                espera da listagem
-│   ├── page.tsx                   /vagas — não é async; dois <Suspense>
-│   └── [id]/
-│       ├── page.tsx               /vagas/1 — generateStaticParams
-│       ├── loading.tsx            esqueleto do detalhe
-│       ├── error.tsx              a rede caiu
-│       └── not-found.tsx          a vaga não existe
-└── empresas/
-    ├── page.tsx                   /empresas
-    └── [slug]/page.tsx            /empresas/aurora-tech
-components/                        as peças; só as com memória são de cliente
-dados/                             vagas.json e empresas.json — a fonte
-prisma/                            schema local mínimo e migration da frente 4
-lib/
-├── tipos.ts                       tipos do projeto
-├── api.ts                         o único arquivo que conhece a URL
-└── prisma.ts                      cliente SQLite reutilizado no hot reload
+```text
+app/          Rotas, layouts e Server Actions
+components/   Componentes de interface
+dados/        CatÃ¡logo inicial de vagas e empresas em JSON
+lib/          Tipos, acesso aos dados, Prisma e validaÃ§Ãµes
+prisma/       Schema SQLite e migrations
 ```
 
-## Licença
+O schema Prisma reÃºne os modelos compartilhados de vaga, empresa e candidatura. As migrations devem ser mantidas versionadas e integradas com as alteraÃ§Ãµes de todas as frentes.
 
-Material didático do NickDev. Use para estudar, cite quando reaproveitar.
+## ReferÃªncias do curso
+
+- [IntroduÃ§Ã£o ao Next.js â€” aulas e materiais](https://aulas.umlequedetecnologia.com.br/cursos/introducao-nextjs)
+- [Briefing e rubrica do projeto](https://cdn.aulas.umlequedetecnologia.com.br/public/introducao-nextjs/projeto/brief.html)
+- [Projeto de referÃªncia do curso](https://github.com/Um-Leque-de-Tecnologia/lequedevagas-web)

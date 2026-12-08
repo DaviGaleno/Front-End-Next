@@ -32,7 +32,7 @@ export async function enviarCandidatura(
     return { ok: false, erros: {}, valores, mensagem: "Essa vaga não existe mais." };
   }
 
-  await guardarCandidatura({
+  guardarCandidatura({
     ...analise.data,
     habilidades,
     id: crypto.randomUUID(),
