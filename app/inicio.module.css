@@ -74,3 +74,50 @@
 .inicio .primario:hover {
   background: var(--inicio-roxo-hover);
 }
+
+.busca {
+  max-width: 42rem;
+}
+
+.busca h2 {
+  margin: 0 0 0.75rem;
+}
+
+.formulario {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.formulario input {
+  flex: 1 1 12rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding-inline: 0.875rem;
+  border: 1px solid var(--color-borda-campo);
+  border-radius: 0.625rem;
+  background: var(--color-fundo);
+}
+
+.atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.atalhos a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding-inline: 0.75rem;
+  border-radius: 999px;
+  background: var(--inicio-lilas);
+  color: var(--inicio-ameixa);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.atalhos a:hover {
+  text-decoration: underline;
+}

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Form from "next/form";
 import Image from "next/image";
 import Link from "next/link";
+import Botao from "@/components/ui/Botao";
 import { listarVagas, listarEmpresas } from "@/lib/api";
 import banner from "@/public/inicio/banner-vagas.webp";
 import estilos from "./inicio.module.css";
@@ -28,6 +30,20 @@ export default async function Home() {
           sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 1039px) 42vw, 425px"
           className={estilos.ilustracao}
         />
+      </section>
+      <section className={estilos.busca} aria-labelledby="titulo-busca">
+        <h2 id="titulo-busca">Busque uma oportunidade</h2>
+        <Form action="/vagas" className={estilos.formulario}>
+          <label htmlFor="busca-inicio" className="sr-only">Título da vaga ou nome da empresa</label>
+          <input id="busca-inicio" name="busca" type="search" placeholder="Título da vaga ou empresa" />
+          <Botao type="submit" variante="secundario">Buscar</Botao>
+        </Form>
+        <ul className={estilos.atalhos} aria-label="Filtros rápidos">
+          <li><Link href="/vagas?iniciante=true">Aceita iniciantes</Link></li>
+          {["Front-end", "Back-end", "Dados"].map((area) => (
+            <li key={area}><Link href={{ pathname: "/vagas", query: { area } }}>{area}</Link></li>
+          ))}
+        </ul>
       </section>
       <p>
         São {vagas.length} vagas abertas de {empresas.length} empresas, e {paraIniciante} aceitam iniciantes.
