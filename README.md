@@ -74,7 +74,9 @@ A autenticação é feita com Auth.js e credenciais verificadas pela API. As alt
 
 Centralizamos as chamadas da API em um arquivo para não espalhar requisições pelas páginas. Também deixamos busca e filtros na URL, porque assim a pessoa consegue recarregar ou compartilhar os resultados. Nas ações de alteração, a validação e a checagem de permissão acontecem no servidor, não só na interface.
 
-Um item que ainda falta no projeto é a opção de apagar a própria conta de candidata. Preferimos registrar essa pendência aqui em vez de dizer que ela já está pronta. O cadastro de empresas pelo site também não faz parte do fluxo: para testar o perfil de empresa, usamos as contas de exemplo fornecidas pela API.
+Durante o desenvolvimento, tivemos dificuldade para configurar o `AUTH_SECRET` na Vercel. Depois de ajustar a variável de ambiente, o site voltou a funcionar publicado. Também tivemos problemas quando juntamos as alterações de várias frentes e algumas partes do projeto pararam de funcionar. A equipe foi corrigindo os conflitos e integrando as mudanças até conseguir seguir com o desenvolvimento.
+
+A frente 3 ainda está sendo finalizada; no estado atual do projeto, falta a opção de apagar a própria conta de candidata. Vamos atualizar este README quando essa funcionalidade estiver implementada e conferida. O cadastro de empresas pelo site não faz parte do fluxo: para testar o perfil de empresa, usamos as contas de exemplo fornecidas pela API.
 
 ## Publicação
 
