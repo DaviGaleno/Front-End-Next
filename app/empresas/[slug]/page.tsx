@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { listarEmpresas, buscarEmpresa, listarVagas } from "@/lib/api";
 import AbasDaEmpresa from "@/components/AbasDaEmpresa";
 
@@ -44,9 +43,6 @@ export default async function PaginaDaEmpresa({ params }: Props) {
   return (
     <section>
       <h1>{empresa.nome}</h1>
-      <p>
-        <Link href={`/empresas/${empresa.slug}/editar`}>Editar perfil</Link>
-      </p>
 
       {/* AbasDaEmpresa continua cliente, continua com useState("sobre").
           A aula 03 fica inteira de pé: só a origem dos dados mudou. */}

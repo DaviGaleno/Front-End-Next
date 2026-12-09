@@ -42,12 +42,14 @@ async function PainelDaEmpresa({ quem }: { quem: Quem }) {
   ]);
   return (
     <>
-      <p className="text-sm text-suave">
-        Você publica pela {empresa?.nome ?? quem.empresaSlug} ·{" "}
-        <Link href={`/empresas/${quem.empresaSlug}/editar`} className="text-principal">
-          editar o perfil
-        </Link>
-      </p>
+      {empresa ? (
+        <p className="text-sm text-suave">
+          Você publica pela {empresa.nome} ·{" "}
+          <Link href={`/empresas/${encodeURIComponent(empresa.slug)}/editar`} className="text-principal">
+            Editar perfil
+          </Link>
+        </p>
+      ) : <p className="text-sm text-suave">O perfil da empresa não está disponível.</p>}
       <div className="mb-3 mt-6 flex flex-wrap items-center justify-between gap-3">
         <h2 className="m-0">Suas vagas</h2>
         {podePublicar(quem) && (
