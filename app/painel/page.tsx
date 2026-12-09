@@ -17,8 +17,6 @@ const LINK_DO_CARTAO = "block px-4 py-3.5 no-underline";
 
 export default async function Painel() {
   const quem = await usuarioAtual();
-  /* O proxy já mandou para /entrar quem não tem crachá. Isto cobre o outro
-     caso: crachá válido de alguém que não existe mais no banco. */
   if (!quem) redirect("/entrar");
   return (
     <section>
@@ -61,19 +59,17 @@ async function PainelDaEmpresa({ quem }: { quem: Quem }) {
               <Link href={`/vagas/${vaga.id}`} className={LINK_DO_CARTAO}>
                 <span className="font-semibold">{vaga.titulo}</span>
                 <span className="block text-sm text-suave">
-                  {vaga._count.candidaturas === 1
-                    ? "1 candidatura"
-                    : `${vaga._count.candidaturas} candidaturas`}
+                  {vaga.arquivada ? "Arquivada" : "Aberta"}
                 </span>
               </Link>
               {/* Frente 4 · o botão mora AQUI, e não no mural: o mural é
                   igual para todo mundo (○), e o botão é de uma pessoa só. */}
-              <form action={arquivar} className="pb-3.5 sm:pb-0">
+              {!vaga.arquivada && <form action={arquivar} className="pb-3.5 sm:pb-0">
                 <input type="hidden" name="id" value={vaga.id} />
                 <BotaoDeEnviar variante="perigo" enviando="Arquivando…">
                   Arquivar
                 </BotaoDeEnviar>
-              </form>
+              </form>}
             </li>
           ))}
         </ul>
@@ -96,15 +92,17 @@ async function PainelDaCandidata({ quem }: { quem: Quem }) {
         <ul className="grid gap-3">
           {candidaturas.map((c) => (
             <li key={c.id} className={`${CARTAO} flex flex-wrap items-center justify-between gap-2`}>
-              <Link href={`/vagas/${c.vaga.id}`} className={LINK_DO_CARTAO}>
-                <span className="font-semibold">{c.vaga.titulo}</span>
+              <div className={LINK_DO_CARTAO}>
+                {c.vaga ? (
+                  <Link href={`/vagas/${c.vaga.id}`} className="font-semibold">{c.vaga.titulo}</Link>
+                ) : <span className="font-semibold">Vaga indisponível</span>}
                 <span className="block text-sm text-suave">
-                  {c.vaga.empresa} · enviada em {c.criadaEm.toLocaleDateString("pt-BR")}
+                  Enviada em {new Date(c.enviadaEm).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}
                 </span>
-              </Link>
+              </div>
               <DesistirDaCandidatura
                 acao={desistir.bind(null, c.id)}
-                pergunta={`Desistir da candidatura a "${c.vaga.titulo}"?`}
+                pergunta="Desistir desta candidatura?"
               />
             </li>
           ))}

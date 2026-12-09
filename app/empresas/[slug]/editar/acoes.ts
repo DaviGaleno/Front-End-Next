@@ -1,8 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { prisma } from "@/lib/prisma";
-import { buscarEmpresa } from "@/lib/api";
+import { revalidatePath, updateTag } from "next/cache";
+import { buscarEmpresa, editarEmpresa } from "@/lib/api";
 import { EsquemaDaEmpresa } from "@/lib/esquemas";
 import { porCampo, valoresDe } from "@/lib/formulario";
 import type { Estado } from "@/lib/tipos";
@@ -41,16 +40,13 @@ export async function salvarEmpresa(
     };
   }
 
-  await prisma.empresa.upsert({
-    where: { slug },
-    update: analise.data,
-    create: {
-      slug,
-      ...analise.data,
-      site: empresaAtual.site,
-    },
-  });
+  const resposta = await editarEmpresa(slug, { ...analise.data, site: empresaAtual.site });
+  if (!resposta.ok) {
+    return { ok: false, erros: resposta.erros, valores, mensagem: resposta.mensagem };
+  }
 
+  updateTag("empresas");
+  updateTag("vagas");
   revalidatePath("/empresas/" + slug);
   return { ok: true, erros: {}, valores: {}, mensagem: "Perfil salvo." };
 }

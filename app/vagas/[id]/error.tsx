@@ -1,5 +1,7 @@
 "use client";
 
+import Botao from "@/components/ui/Botao";
+
 export default function ErroDaVaga({
   error,
   retry,

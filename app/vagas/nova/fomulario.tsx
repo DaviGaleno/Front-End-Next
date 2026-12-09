@@ -1,11 +1,11 @@
-"use client";
+﻿"use client";
 
-import { Empresa, ESTADO_INICIAL } from "@/lib/tipos";
+import { ESTADO_INICIAL } from "@/lib/tipos";
 import { useActionState } from "react";
 import { criarVaga } from "./acoes";
 import BotaoDeEnviar from "@/components/BotaoDeEnviar";
 
-export default function FormularioDeVaga({ empresas }: { empresas: Empresa[] }) {
+export default function FormularioDeVaga({ empresa }: { empresa: string }) {
   const [estado, acaoDoForm] = useActionState(criarVaga, ESTADO_INICIAL);
 
   return (
@@ -18,19 +18,7 @@ export default function FormularioDeVaga({ empresas }: { empresas: Empresa[] }) 
       </label>
       {estado.erros.titulo && <p className="erro">{estado.erros.titulo}</p>}
 
-      <label>
-        Empresa
-        {/* <select>, e não campo de texto: assim ninguém digita um slug
-            que não existe. A validação do passo 2 da ação continua sendo
-            necessária — mas agora ela é a rede, não a porta. */}
-        <select name="empresaSlug" defaultValue={estado.valores.empresaSlug ?? ""}>
-          <option value="">Escolha…</option>
-          {empresas.map((e) => (
-            <option key={e.slug} value={e.slug}>{e.nome}</option>
-          ))}
-        </select>
-      </label>
-      {estado.erros.empresaSlug && <p className="erro">{estado.erros.empresaSlug}</p>}
+      <p>Empresa: {empresa}</p>
 
       <label className="checkbox">
         <input type="checkbox" name="aceitaIniciante" />
@@ -61,6 +49,7 @@ export default function FormularioDeVaga({ empresas }: { empresas: Empresa[] }) 
       </label>
       {estado.erros.descricao && <p className="erro">{estado.erros.descricao}</p>}
 
+      {estado.mensagem && <p role="alert" className="text-erro">{estado.mensagem}</p>}
       <BotaoDeEnviar enviando="Publicando...">Publicar vaga</BotaoDeEnviar>
     </form>
   );

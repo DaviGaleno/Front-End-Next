@@ -1,13 +1,21 @@
+﻿import { redirect } from "next/navigation";
+import { buscarEmpresa } from "@/lib/api";
+import { podePublicar } from "@/lib/permissoes";
+import { usuarioAtual } from "@/lib/sessao";
 import FormularioDeVaga from "./fomulario";
-import { listarEmpresas } from "@/lib/api";
 
 export default async function NovaVagaPage() {
-  const empresas = await listarEmpresas();
+  const quem = await usuarioAtual();
+  if (!quem) redirect("/entrar");
+  if (!podePublicar(quem)) redirect("/painel");
+  const empresa = await buscarEmpresa(quem.empresaSlug);
 
   return (
-    <main>
+    <section>
       <h1>Publicar uma vaga</h1>
-      <FormularioDeVaga empresas={empresas} />
-    </main>
+      {empresa
+        ? <FormularioDeVaga empresa={empresa.nome} />
+        : <p role="alert">A empresa da sua conta não foi encontrada.</p>}
+    </section>
   );
 }

@@ -8,8 +8,19 @@ export type Vaga = {
   local: string;
   aceitaIniciante: boolean;
   descricao: string;
-  autorId?: string | null;
-  arquivada?: boolean;
+  autorId: string | null;
+  arquivada: boolean;
+  publicadaEm: string;
+};
+
+export type VagaEntrada = Omit<Vaga, "id" | "empresa" | "autorId" | "arquivada" | "publicadaEm">;
+
+export type Pessoa = {
+  id: string;
+  nome: string;
+  email: string;
+  papel: "candidata" | "empresa";
+  empresaSlug: string | null;
 };
 
 export type Numeros = {
@@ -43,5 +54,9 @@ export type Candidatura = {
   email: string;
   habilidades: string[];
   enviadaEm: string;
-  pessoaId?: string | null;
+  pessoaId: string | null;
+};
+
+export type CandidaturaComVaga = Candidatura & {
+  vaga: Pick<Vaga, "id" | "titulo" | "empresa"> | null;
 };

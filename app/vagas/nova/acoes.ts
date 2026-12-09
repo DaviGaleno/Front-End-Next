@@ -1,41 +1,30 @@
-"use server";
+﻿"use server";
 
-import { buscarEmpresa, guardarVaga } from "@/lib/api";
+import { updateTag } from "next/cache";
+import { redirect } from "next/navigation";
+import { guardarVaga } from "@/lib/api";
 import { EsquemaDaVaga } from "@/lib/esquemas";
 import { porCampo, valoresDe } from "@/lib/formulario";
-import { Estado } from "@/lib/tipos";
-import { redirect } from "next/dist/client/components/navigation";
-import { revalidatePath } from "next/dist/server/web/spec-extension/revalidate";
+import { podePublicar } from "@/lib/permissoes";
+import { usuarioAtual } from "@/lib/sessao";
+import type { Estado } from "@/lib/tipos";
 
-export async function criarVaga(
-  estadoAnterior: Estado,
-  dados: FormData,
-): Promise<Estado> {
+export async function criarVaga(_anterior: Estado, dados: FormData): Promise<Estado> {
+  const quem = await usuarioAtual();
   const valores = valoresDe(dados);
-   
-  const analise = EsquemaDaVaga.safeParse(Object.fromEntries(dados));
+  if (!podePublicar(quem)) {
+    return { ok: false, erros: {}, valores, mensagem: "Entre com uma conta de empresa para publicar." };
+  }
 
+  const analise = EsquemaDaVaga.safeParse({ ...valores, empresaSlug: quem.empresaSlug });
   if (!analise.success) {
     return { ok: false, erros: porCampo(analise.error), valores };
   }
 
-  const empresa = await buscarEmpresa(analise.data.empresaSlug);
-  if (!empresa) {
-    return {
-      ok: false,
-      erros: { empresaSlug: "Essa empresa não está cadastrada." },
-      valores,
-    };
+  const resposta = await guardarVaga({ ...analise.data, autorId: quem.id });
+  if (!resposta.ok) {
+    return { ok: false, erros: resposta.erros, valores, mensagem: resposta.mensagem };
   }
-
-  const vaga = {
-    ...analise.data,
-    id: crypto.randomUUID(),
-    empresa: empresa.nome,
-  };
-  await guardarVaga(vaga);
-
-revalidatePath("/vagas");
-
-  redirect(`/vagas/${vaga.id}`);
+  updateTag("vagas");
+  redirect(`/vagas/${resposta.dado.id}`);
 }

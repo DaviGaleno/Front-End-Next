@@ -29,7 +29,7 @@ export function podeCandidatar(quem: Quem | null): quem is Quem {
 
 /** Arquivar: só quem publicou. Vaga sem dono ninguém arquiva. (frente 4) */
 export function podeArquivar(quem: Quem | null, vaga: { autorId: string | null }): boolean {
-  return quem !== null && vaga.autorId === quem.id;
+  return quem?.papel === "empresa" && vaga.autorId === quem.id;
 }
 
 /** Desistir de uma candidatura: só a pessoa que se candidatou. (frente 4) */
@@ -37,5 +37,5 @@ export function podeDesistir(
   quem: Quem | null,
   candidatura: { pessoaId: string | null },
 ): boolean {
-  return quem !== null && candidatura.pessoaId === quem.id;
+  return quem?.papel === "candidata" && candidatura.pessoaId === quem.id;
 }
