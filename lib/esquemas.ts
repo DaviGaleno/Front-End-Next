@@ -20,3 +20,14 @@ export const EsquemaDaEmpresa = z.object({
 export const EsquemaDeArquivar = z.object({
   id: z.string().min(1, "Vaga não informada."),
 });
+
+export const EsquemaDaCandidatura = z.object({
+  vagaId: z.string("Vaga não informada.").min(1, "Vaga não informada."),
+  habilidades: z.array(z.string()).min(1, "Escolha ao menos uma habilidade."),
+});
+
+export const EsquemaDoCadastro = z.object({
+  nome: z.string("Diga o seu nome completo.").trim().min(3, "Diga o seu nome completo."),
+  email: z.email("Esse e-mail não parece válido."),
+  senha: z.string("A senha precisa de pelo menos 8 caracteres.").min(8, "A senha precisa de pelo menos 8 caracteres."),
+});

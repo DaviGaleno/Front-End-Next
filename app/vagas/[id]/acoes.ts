@@ -1,46 +1,54 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+import { usuarioAtual } from "@/lib/sessao";
+import { podeCandidatar } from "@/lib/permissoes";
 import { EsquemaDaCandidatura } from "@/lib/esquemas";
-import { porCampo, valoresDe } from "@/lib/formulario";
-import { buscarVaga, guardarCandidatura } from "@/lib/api";
+import { porCampo } from "@/lib/formulario";
+import { guardarCandidatura } from "@/lib/api";
 import type { Estado } from "@/lib/tipos";
 
 export async function enviarCandidatura(
   estadoAnterior: Estado,
-  dados: FormData,
+  dados: FormData
 ): Promise<Estado> {
-  const valores = valoresDe(dados);
-
-  const analise = EsquemaDaCandidatura.safeParse(Object.fromEntries(dados));
-  if (!analise.success) {
-    return { ok: false, erros: porCampo(analise.error), valores };
+  const quem = await usuarioAtual();
+  if (!podeCandidatar(quem)) {
+    return {
+      ok: false,
+      erros: {},
+      valores: {},
+      mensagem: "Entre como candidata para se candidatar.",
+    };
   }
 
-  // As habilidades são uma LISTA, e Object.fromEntries só guarda o último
-  // valor de cada chave repetida. Para lista existe o getAll — é por isso
-  // que ela é lida separada, e não pelo esquema junto com o resto.
-  const habilidades = dados.getAll("habilidades").map(String);
-
-  // A regra da aula 03 que estava no useState continua existindo — só
-  // mudou de lado. Se ela sumir na tradução, a entrega REGREDIU.
-  if (habilidades.length === 0) {
-    return { ok: false, erros: { habilidades: "Escolha ao menos uma habilidade." }, valores };
-  }
-
-  const vaga = await buscarVaga(analise.data.vagaId);
-  if (!vaga) {
-    return { ok: false, erros: {}, valores, mensagem: "Essa vaga não existe mais." };
-  }
-
-  guardarCandidatura({
-    ...analise.data,
-    habilidades,
-    id: crypto.randomUUID(),
-    enviadaEm: new Date().toISOString(),
+  const analise = EsquemaDaCandidatura.safeParse({
+    vagaId: dados.get("vagaId"),
+    habilidades: dados.getAll("habilidades").map(String),
   });
 
-  // Nenhum revalidate aqui: nenhuma tela pública mostra candidatura. Sim,
-  // isto é de propósito — revalidar "por garantia" é jogar fora cache que
-  // ninguém pediu para jogar.
+  if (!analise.success) {
+    return { ok: false, erros: porCampo(analise.error), valores: {} };
+  }
+
+  const resposta = await guardarCandidatura(
+    {
+      ...analise.data,
+      nome: quem.nome,
+      email: quem.email,
+    },
+    quem.id
+  );
+
+  if (!resposta.ok) {
+    return {
+      ok: false,
+      erros: resposta.erros ?? {},
+      valores: {},
+      mensagem: resposta.mensagem,
+    };
+  }
+
+  revalidatePath("/vagas/" + analise.data.vagaId);
   return { ok: true, erros: {}, valores: {}, mensagem: "Candidatura enviada!" };
 }

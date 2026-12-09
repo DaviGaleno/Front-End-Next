@@ -70,6 +70,35 @@ export function buscarCandidatura(id: string): Promise<Candidatura | undefined> 
   return ler<Candidatura>(`/candidaturas/${encodeURIComponent(id)}`, "candidaturas");
 }
 
+// Substitui prisma.candidatura.create
+export async function guardarCandidatura(
+  candidatura: { vagaId: string; nome: string; email: string; habilidades: string[] },
+  pessoaId: string
+) {
+  return gravar("/candidaturas", {
+    method: "POST",
+    body: JSON.stringify({ ...candidatura, pessoaId }),
+  });
+}
+
+// Substitui prisma.candidatura.findMany
+export async function listarCandidaturasDe(pessoaId: string) {
+  return buscar(`/candidaturas?pessoaId=${pessoaId}`);
+}
+
+// Substitui prisma.pessoa.create (o hash da senha e checagem de e-mail único ocorrem na API)
+export async function guardarPessoa(pessoa: {
+  nome: string;
+  email: string;
+  senha: string;
+  papel: "candidata";
+}) {
+  return gravar("/pessoas", {
+    method: "POST",
+    body: JSON.stringify(pessoa),
+  });
+}
+
 /** Desiste de uma candidatura sem apagar as demais da pessoa. */
 export function apagarCandidatura(id: string) {
   return gravar<null>("DELETE", `/candidaturas/${encodeURIComponent(id)}`);
