@@ -11,8 +11,8 @@ Este é o projeto em equipe desenvolvido para o curso [Introdução ao Next.js](
 | Integrante | Frente | Responsabilidade |
 | --- | --- | --- |
 | Cinthya Alves | 1 — Vaga | Dados, exibição, detalhes e publicação de vagas |
-| Elyaquim | 2 — Empresa | Perfil da empresa, abas e edição de informações |
-| João Victor | 3 — Pessoa e candidatura | Formulário e envio de candidaturas |
+| João Victor | 2 — Empresa | Perfil da empresa, abas e edição de informações |
+| Elyaquim | 3 — Pessoa e candidatura | Formulário e envio de candidaturas |
 | Davi Galeno | 4 — Busca e números | Busca, filtros e contagens do catálogo |
 
 As frentes são partes do mesmo produto: compartilham tipos, dados, rotas e banco de dados, e precisam funcionar juntas.
