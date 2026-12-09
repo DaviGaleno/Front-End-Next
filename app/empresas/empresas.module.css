@@ -53,18 +53,6 @@
   border-color: var(--color-foco);
 }
 
-.inicial {
-  display: grid;
-  flex: 0 0 2.5rem;
-  width: 2.5rem;
-  height: 2.5rem;
-  place-items: center;
-  border-radius: 0.625rem;
-  background: var(--empresa-lilas);
-  color: var(--empresa-ameixa);
-  font-weight: 700;
-}
-
 .cartaoTexto {
   display: grid;
   flex: 1;
@@ -84,22 +72,6 @@
   color: var(--color-foco);
   font-size: 0.9375rem;
   font-weight: 650;
-}
-
-.bannerPerfil {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-.bannerPerfil .inicial {
-  flex-basis: 3.25rem;
-  width: 3.25rem;
-  height: 3.25rem;
-  background: var(--empresa-ameixa);
-  color: var(--empresa-lilas);
-  font-size: 1.375rem;
 }
 
 .formularioEdicao {

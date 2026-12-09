@@ -27,7 +27,6 @@ export default async function Empresas() {
           return (
             <li key={empresa.slug}>
               <Link href={`/empresas/${encodeURIComponent(empresa.slug)}`} className={estilos.cartao}>
-                <span aria-hidden="true" className={estilos.inicial}>{empresa.nome.slice(0, 1).toLocaleUpperCase("pt-BR")}</span>
                 <span className={estilos.cartaoTexto}>
                   <strong>{empresa.nome}</strong>
                   <span className="text-sm text-suave">

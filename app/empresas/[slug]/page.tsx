@@ -49,8 +49,7 @@ export default async function PaginaDaEmpresa({ params }: Props) {
           <span aria-hidden="true">←</span> Todas as empresas
         </Link>
       </nav>
-      <header className={`${estilos.banner} ${estilos.bannerPerfil}`}>
-        <span aria-hidden="true" className={estilos.inicial}>{empresa.nome.slice(0, 1).toLocaleUpperCase("pt-BR")}</span>
+      <header className={estilos.banner}>
         <h1>{empresa.nome}</h1>
       </header>
 
