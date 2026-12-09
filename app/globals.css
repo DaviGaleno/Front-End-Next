@@ -65,16 +65,87 @@ a { color: inherit; }
 
 .cabecalho {
   display: flex;
-  gap: 16px;
+  gap: 0.5rem 1.5rem;
   align-items: center;
-  padding: 16px;
-  border-bottom: 1px solid #27272a;
+  padding: 0.75rem max(1rem, calc((100% - 63rem) / 2));
+  border-bottom: 1px solid var(--color-borda);
+  background: var(--color-fundo);
   flex-wrap: wrap;
 }
-.cabecalho nav { display: flex; gap: 12px; flex-wrap: wrap; }
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.5rem;
+  color: var(--color-principal);
+  font-size: 1.125rem;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  text-decoration: none;
+}
 
-.menu-link { color: #a1a1aa; text-decoration: none; }
-.menu-link.ativo { color: #fafafa; font-weight: 600; }
+.marca-leque {
+  position: relative;
+  flex: 0 0 2.25rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.6875rem;
+  background: #553184;
+}
+
+.marca-leque::before,
+.marca-leque::after,
+.marca-leque > span {
+  position: absolute;
+  bottom: 0.46875rem;
+  left: 50%;
+  width: 0.4375rem;
+  height: 1.125rem;
+  margin-left: -0.21875rem;
+  border-radius: 0.1875rem;
+  transform-origin: center 90%;
+  content: "";
+}
+
+.marca-leque::before {
+  background: #c4a5f3;
+  transform: rotate(-40deg);
+}
+
+.marca-leque::after {
+  background: #f1e9ff;
+  transform: rotate(40deg);
+}
+
+.marca-leque > span {
+  z-index: 1;
+  background: #fde68a;
+}
+
+.cabecalho nav { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+
+.menu-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding-inline: 0.625rem;
+  border-radius: 0.5rem;
+  color: var(--color-suave);
+  font-size: 0.9375rem;
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.menu-link:hover {
+  background: var(--color-superficie);
+  color: var(--color-principal);
+}
+
+.menu-link.ativo {
+  background: color-mix(in srgb, var(--color-foco) 12%, var(--color-fundo));
+  color: var(--color-foco);
+  font-weight: 700;
+}
 
 .conteudo { max-width: 720px; margin: 0 auto; padding: 32px 16px; }
 .rodape { padding: 16px; border-top: 1px solid #27272a; color: #a1a1aa; }
