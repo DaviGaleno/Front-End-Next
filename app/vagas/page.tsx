@@ -1,11 +1,26 @@
 import { Suspense } from "react";
-import { buscarNumeros, listarVagas } from "@/lib/api";
+import { buscarNumeros, listarVagas, type FiltrosDeVagas } from "@/lib/api";
 import MuralDeVagas from "@/components/MuralDeVagas";
 import NumerosDoCatalogo from "@/components/NumerosDoCatalogo";
 import NumerosEsqueleto from "@/components/NumerosEsqueleto";
 import ListaEsqueleto from "@/components/ListaEsqueleto";
 
-export default function Vagas() {
+type BuscaNaUrl = Promise<Record<string, string | string[] | undefined>>;
+
+function texto(valor: string | string[] | undefined) {
+  return (Array.isArray(valor) ? valor[0] : valor)?.trim() || undefined;
+}
+
+export default async function Vagas({ searchParams }: { searchParams: BuscaNaUrl }) {
+  const query = await searchParams;
+  const iniciante = texto(query.iniciante);
+  const filtros: FiltrosDeVagas = {
+    busca: texto(query.busca),
+    area: texto(query.area),
+    senioridade: texto(query.senioridade),
+    iniciante: iniciante === "1" || iniciante === "true" ? "true"
+      : iniciante === "false" ? "false" : undefined,
+  };
   return (
     <>
       <h1>Vagas</h1>
@@ -14,14 +29,14 @@ export default function Vagas() {
         <NumerosDoCatalogo />
       </Suspense>
 
-      <Suspense fallback={<ListaEsqueleto />}>
-        <ListagemDeVagas />
+      <Suspense key={JSON.stringify(filtros)} fallback={<ListaEsqueleto />}>
+        <ListagemDeVagas filtros={filtros} />
       </Suspense>
     </>
   );
 }
 
-async function ListagemDeVagas() {
-  const [vagas, numeros] = await Promise.all([listarVagas(), buscarNumeros()]);
-  return <MuralDeVagas vagas={vagas} vagasPorArea={numeros.porArea} />;
+async function ListagemDeVagas({ filtros }: { filtros: FiltrosDeVagas }) {
+  const [vagas, numeros] = await Promise.all([listarVagas(filtros), buscarNumeros()]);
+  return <MuralDeVagas vagas={vagas} filtros={filtros} numeros={numeros} />;
 }

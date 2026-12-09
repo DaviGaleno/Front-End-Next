@@ -44,8 +44,20 @@ export function buscarNumeros() {
   return exigir<Numeros>("/numeros", "vagas");
 }
 
-export function listarVagas() {
-  return exigir<Vaga[]>("/vagas", "vagas");
+export type FiltrosDeVagas = {
+  busca?: string;
+  area?: string;
+  senioridade?: string;
+  iniciante?: "true" | "false";
+};
+
+export function listarVagas(filtros: FiltrosDeVagas = {}) {
+  const parametros = new URLSearchParams();
+  for (const [nome, valor] of Object.entries(filtros)) {
+    if (valor) parametros.set(nome, valor);
+  }
+  const query = parametros.toString();
+  return exigir<Vaga[]>(query ? `/vagas?${query}` : "/vagas", "vagas");
 }
 
 export async function buscarVaga(id: string) {
