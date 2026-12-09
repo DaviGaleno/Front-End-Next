@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listarEmpresas, listarVagas } from "@/lib/api";
+import estilos from "./empresas.module.css";
 export const metadata: Metadata = {
   title: "Empresas · Leque de Vagas",
   description:
@@ -11,8 +12,11 @@ export default async function Empresas() {
   const [empresas, vagas] = await Promise.all([listarEmpresas(), listarVagas()]);
 
   return (
-    <section>
-      <h1>Empresas</h1>
+    <section className={estilos.pagina}>
+      <header className={estilos.banner}>
+        <h1>Empresas do Leque de Vagas</h1>
+        <p>Conheça as equipes que publicam vagas de tecnologia e encontre oportunidades em cada perfil.</p>
+      </header>
 
       <ul className="grid gap-3">
         {empresas.map((empresa) => {
