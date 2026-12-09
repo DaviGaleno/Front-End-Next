@@ -17,11 +17,10 @@ export default function FormularioDaEmpresa({ empresa }: { empresa: Empresa }) {
       <AreaDeTexto rotulo="Sobre" name="sobre" defaultValue={valores.sobre ?? empresa.sobre} erro={erros.sobre} />
       <Campo rotulo="Site" name="site" type="url" defaultValue={valores.site ?? empresa.site} erro={erros.site} />
       <div>
-        <BotaoDeEnviar>Salvar</BotaoDeEnviar>
+        <BotaoDeEnviar enviando="Salvando…">Salvar perfil</BotaoDeEnviar>
       </div>
-      {/* O recado geral. Salvou: verde e role="status". Recusou: vermelho. */}
       {estado.mensagem && (
-        <p role="status" className={`m-0 text-sm ${estado.ok ? "text-sucesso" : "text-erro"}`}>
+        <p role={estado.ok ? "status" : "alert"} className={`m-0 text-sm ${estado.ok ? "text-sucesso" : "text-erro"}`}>
           {estado.mensagem}
         </p>
       )}

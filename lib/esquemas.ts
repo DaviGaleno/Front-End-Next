@@ -13,8 +13,9 @@ export const EsquemaDaVaga = z.object({
 });
 
 export const EsquemaDaEmpresa = z.object({
-  nome: z.string().min(1, "Informe o nome da empresa."),
-  sobre: z.string().min(1, "Informe a descrição da empresa."),
+  nome: z.string().trim().min(2, "Informe um nome com pelo menos 2 caracteres.").max(80, "Use até 80 caracteres."),
+  sobre: z.string().trim().min(20, "Descreva a empresa em pelo menos 20 caracteres.").max(600, "Use até 600 caracteres."),
+  site: z.string().trim().pipe(z.url({ protocol: /^https?$/, error: "Informe um endereço que comece com http:// ou https://." })),
 });
 
 export const EsquemaDoIdDaVaga = z.string().trim().min(1, "Vaga não informada.");
