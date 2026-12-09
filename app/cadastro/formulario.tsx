@@ -34,6 +34,7 @@ export default function FormularioDeCadastro() {
         autoComplete="new-password"
         erro={erros.senha}
       />
+      {estado.mensagem && <p role="alert" className="text-erro">{estado.mensagem}</p>}
       <div>
         <BotaoDeEnviar enviando="Criando…">Criar conta</BotaoDeEnviar>
       </div>
