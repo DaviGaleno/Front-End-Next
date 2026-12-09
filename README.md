@@ -1,32 +1,83 @@
-﻿# Leque de Vagas
+# Leque de Vagas
 
-Mural de vagas de tecnologia para quem está começando ou migrando de carreira. Projeto do curso Introdução ao Next.js.
+O Leque de Vagas é um mural de oportunidades em tecnologia, pensado para quem está começando na área ou quer mudar de carreira. Este projeto foi desenvolvido em equipe durante o curso [Introdução ao Next.js](https://aulas.umlequedetecnologia.com.br/cursos/introducao-nextjs).
 
-## Equipe
+## Links
+
+- Site publicado: <https://front-end-next-iota.vercel.app>
+- Documentação da API: <https://aulas.umlequedetecnologia.com.br/api/leque-de-vagas/docs>
+- Dados da equipe na API: <https://aulas.umlequedetecnologia.com.br/api/leque-de-vagas/equipe/front-end-next>
+
+## Equipe e frentes
 
 | Integrante | Frente |
 | --- | --- |
-| Cinthya Alves | 1 — Vagas |
-| João Victor | 2 — Empresas |
-| Elyaquim | 3 — Pessoas e candidaturas |
-| Davi Galeno | 4 — Busca e números |
+| Cinthya Alves | Frente 1 — vagas |
+| João Victor | Frente 2 — empresas |
+| Elyaquim | Frente 3 — pessoas e candidaturas |
+| Davi Galeno | Frente 4 — busca e números |
 
-A equipe na API é **front-end-next**. O endereço público na Vercel está pendente de confirmação.
+O nome da equipe usado na API é `front-end-next`. Como somos quatro integrantes, cada pessoa ficou responsável por uma frente.
 
-## Rodar localmente
+## O que o site faz
 
-Use Node.js 20.9 ou superior e npm.
+- Mostra vagas abertas e permite buscar e filtrar por área, senioridade e vagas que aceitam iniciantes. Os filtros ficam na URL, então dá para compartilhar uma busca.
+- Permite criar uma conta de candidata, entrar e sair. As contas criadas pelo formulário começam com o papel de candidata.
+- Permite que uma pessoa candidata envie uma candidatura, consulte as próprias candidaturas no painel e desista delas.
+- Permite que uma conta de empresa publique e edite vagas, arquive ou desarquive as próprias vagas e apague uma vaga com confirmação.
+- Mostra as vagas da empresa no painel e permite editar o perfil da empresa.
+- Tem páginas públicas de vagas, empresas e informações do projeto.
 
-1. Instale com `npm ci`.
-2. Crie `.env.local` com um `AUTH_SECRET` exclusivo. O valor pode ser gerado com `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"`. Mantenha esse valor privado.
-3. Rode `npm run dev` e abra <http://localhost:3000>.
-4. Rode `npm run lint` e `npm run build` para validar a entrega.
+As contas de empresa usadas para conferir o site são as contas de exemplo da API. Consulte as credenciais atualizadas na documentação da API; elas não ficam salvas neste repositório.
 
-Na Vercel, configure `AUTH_SECRET` nas variáveis de produção e use a branch `main` para o deploy. O arquivo `.env.local` fica fora do Git.
+## Como rodar localmente
 
-## Dados e sessão
+É necessário ter Node.js 20.9 ou superior e npm.
 
-- O servidor consulta a [API oficial do Leque de Vagas](https://aulas.umlequedetecnologia.com.br/api/leque-de-vagas/docs) no endereço da equipe.
-- Auth.js usa `POST /sessoes` para conferir as credenciais. O servidor consulta a pessoa pelo ID da sessão para obter o papel e a empresa atuais.
-- O cadastro fixa o papel de candidata. A publicação deriva a empresa e o autor da sessão. As leituras usadas para verificar autoria e titularidade são feitas sem cache.
-- O mural já guarda busca, área e o filtro para iniciantes na URL. O filtro de senioridade ainda está pendente.
+1. Clone o repositório e entre na pasta do projeto.
+2. Instale as dependências:
+
+   ```bash
+   npm ci
+   ```
+
+3. Crie um arquivo `.env.local` na raiz do projeto e adicione um `AUTH_SECRET` exclusivo. Para gerar um valor aleatório pelo terminal:
+
+   ```bash
+   node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
+   ```
+
+   O arquivo `.env.local` é ignorado pelo Git. Não publique o segredo nem o envie para o repositório.
+
+4. Inicie o servidor local:
+
+   ```bash
+   npm run dev
+   ```
+
+5. Acesse <http://localhost:3000>.
+
+Para conferir o código antes de publicar, use:
+
+```bash
+npm run lint
+npm run build
+```
+
+## Dados, autenticação e validação
+
+Os dados de vagas, empresas, pessoas e candidaturas vêm da API do Leque de Vagas, usando o endereço da equipe `front-end-next`. As chamadas à API ficam centralizadas em `lib/api.ts`; não usamos Prisma neste projeto.
+
+A autenticação é feita com Auth.js e credenciais verificadas pela API. As alterações de dados são feitas por Server Actions e os formulários validam os dados com Zod. As permissões também são conferidas no servidor: por exemplo, uma conta de empresa só pode gerenciar as vagas que publicou, e uma candidata só pode desistir da própria candidatura.
+
+## Decisões e pontos em aberto
+
+Centralizamos as chamadas da API em um arquivo para não espalhar requisições pelas páginas. Também deixamos busca e filtros na URL, porque assim a pessoa consegue recarregar ou compartilhar os resultados. Nas ações de alteração, a validação e a checagem de permissão acontecem no servidor, não só na interface.
+
+Um item que ainda falta no projeto é a opção de apagar a própria conta de candidata. Preferimos registrar essa pendência aqui em vez de dizer que ela já está pronta. O cadastro de empresas pelo site também não faz parte do fluxo: para testar o perfil de empresa, usamos as contas de exemplo fornecidas pela API.
+
+## Publicação
+
+O projeto está publicado na Vercel em <https://front-end-next-iota.vercel.app>. A branch de produção é `main`, para que os envios a essa branch atualizem o site.
+
+Na Vercel, configure `AUTH_SECRET` nas variáveis de ambiente do projeto. Para rodar localmente, use o valor privado em `.env.local`; esse arquivo não deve ser enviado ao GitHub.
