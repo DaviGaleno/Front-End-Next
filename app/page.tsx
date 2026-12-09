@@ -48,7 +48,15 @@ export default function Home() {
           <NumerosDaPaginaInicial />
         </Suspense>
       </section>
-      <p><Link href="/empresas">Conhecer as empresas</Link></p>
+      <section className={estilos.empresas} aria-labelledby="titulo-empresas">
+        <div>
+          <h2 id="titulo-empresas">Conheça as empresas do mural</h2>
+          <p>Veja o perfil das equipes e confira as vagas abertas de cada empresa.</p>
+        </div>
+        <Link href="/empresas" className={estilos.linkEmpresas}>
+          Ver empresas <span aria-hidden="true">→</span>
+        </Link>
+      </section>
     </div>
   );
 }
