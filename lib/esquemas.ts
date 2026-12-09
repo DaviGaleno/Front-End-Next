@@ -17,9 +17,9 @@ export const EsquemaDaEmpresa = z.object({
   sobre: z.string().min(1, "Informe a descrição da empresa."),
 });
 
-export const EsquemaDeArquivar = z.object({
-  id: z.string().min(1, "Vaga não informada."),
-});
+export const EsquemaDoIdDaVaga = z.string().trim().min(1, "Vaga não informada.");
+
+export const EsquemaDeArquivar = z.object({ id: EsquemaDoIdDaVaga });
 
 export const EsquemaDaCandidatura = z.object({
   vagaId: z.string("Vaga não informada.").min(1, "Vaga não informada."),

@@ -8,6 +8,7 @@ import DesistirDaCandidatura from "@/components/DesistirDaCandidatura";
 import { sair } from "./acoes";
 import { desistir } from "./acoes-frente-4";
 import { arquivar } from "@/app/vagas/acoes";
+import { podeGerenciarVaga } from "@/lib/permissoes";
 
 export const metadata: Metadata = { title: "Minha área · Leque de Vagas" };
 
@@ -62,6 +63,11 @@ async function PainelDaEmpresa({ quem }: { quem: Quem }) {
                   {vaga.arquivada ? "Arquivada" : "Aberta"}
                 </span>
               </Link>
+              {podeGerenciarVaga(quem, vaga) && (
+                <Link href={`/vagas/${encodeURIComponent(vaga.id)}/editar`} className="underline">
+                  Editar
+                </Link>
+              )}
               {/* Frente 4 · o botão mora AQUI, e não no mural: o mural é
                   igual para todo mundo (○), e o botão é de uma pessoa só. */}
               {!vaga.arquivada && <form action={arquivar} className="pb-3.5 sm:pb-0">

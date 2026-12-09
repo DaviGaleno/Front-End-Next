@@ -2,9 +2,9 @@
 
 import { updateTag } from "next/cache";
 import { EsquemaDeArquivar } from "@/lib/esquemas";
-import { arquivarVaga, buscarVagaParaArquivar } from "@/lib/api";
+import { arquivarVaga, buscarVagaParaGerenciar } from "@/lib/api";
 import { usuarioAtual } from "@/lib/sessao";
-import { podeArquivar } from "@/lib/permissoes";
+import { podeGerenciarVaga } from "@/lib/permissoes";
 export async function arquivar(dados: FormData) {
   const analise = EsquemaDeArquivar.safeParse(Object.fromEntries(dados));
   if (!analise.success) {
@@ -13,9 +13,9 @@ export async function arquivar(dados: FormData) {
 
   const [quem, vaga] = await Promise.all([
     usuarioAtual(),
-    buscarVagaParaArquivar(analise.data.id),
+    buscarVagaParaGerenciar(analise.data.id),
   ]);
-  if (!vaga || !podeArquivar(quem, { autorId: vaga.autorId ?? null })) return;
+  if (!vaga || !podeGerenciarVaga(quem, vaga)) return;
 
   const resultado = await arquivarVaga(vaga.id);
   if (!resultado.ok) return;
