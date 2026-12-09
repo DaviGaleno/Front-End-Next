@@ -65,8 +65,12 @@ export function editarVaga(id: string, vaga: VagaEntrada) {
   return gravar<Vaga>("PUT", `/vagas/${encodeURIComponent(id)}`, vaga);
 }
 
-export function arquivarVaga(id: string) {
-  return gravar<Vaga>("PATCH", `/vagas/${encodeURIComponent(id)}`, { arquivada: true });
+export function definirArquivamentoDaVaga(id: string, arquivada: boolean) {
+  return gravar<Vaga>("PATCH", `/vagas/${encodeURIComponent(id)}`, { arquivada });
+}
+
+export function apagarVaga(id: string) {
+  return gravar<null>("DELETE", `/vagas/${encodeURIComponent(id)}`);
 }
 
 export function listarVagasDoAutor(autorId: string) {

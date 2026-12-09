@@ -19,7 +19,10 @@ export const EsquemaDaEmpresa = z.object({
 
 export const EsquemaDoIdDaVaga = z.string().trim().min(1, "Vaga não informada.");
 
-export const EsquemaDeArquivar = z.object({ id: EsquemaDoIdDaVaga });
+export const EsquemaDeGerenciarVaga = z.object({
+  id: EsquemaDoIdDaVaga,
+  operacao: z.enum(["arquivar", "desarquivar", "apagar"]),
+});
 
 export const EsquemaDaCandidatura = z.object({
   vagaId: z.string("Vaga não informada.").min(1, "Vaga não informada."),
