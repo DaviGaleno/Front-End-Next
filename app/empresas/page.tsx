@@ -18,25 +18,23 @@ export default async function Empresas() {
         <p>Conheça as equipes que publicam vagas de tecnologia e encontre oportunidades em cada perfil.</p>
       </header>
 
-      <ul className="grid gap-3">
+      <ul className={estilos.grade} aria-label="Empresas cadastradas">
         {empresas.map((empresa) => {
-          /* A contagem é conta, feita no servidor, e não um campo do JSON:
-             número guardado desencontra do array na primeira vaga nova. */
           const quantas = vagas.filter(
             (vaga) => vaga.empresaSlug === empresa.slug,
           ).length;
 
           return (
-            <li
-              key={empresa.slug}
-              className="rounded-xl border border-borda transition-colors hover:border-borda-campo"
-            >
-              <Link href={`/empresas/${empresa.slug}`} className="block px-4 py-3.5 no-underline">
-                <span className="font-semibold">{empresa.nome}</span>
-                {/* A linha de baixo era #a1a1aa: 2,56 : 1 no claro. */}
-                <span className="block text-sm text-suave">
-                  {quantas === 1 ? "1 vaga aberta" : `${quantas} vagas abertas`}
+            <li key={empresa.slug}>
+              <Link href={`/empresas/${encodeURIComponent(empresa.slug)}`} className={estilos.cartao}>
+                <span aria-hidden="true" className={estilos.inicial}>{empresa.nome.slice(0, 1).toLocaleUpperCase("pt-BR")}</span>
+                <span className={estilos.cartaoTexto}>
+                  <strong>{empresa.nome}</strong>
+                  <span className="text-sm text-suave">
+                    {quantas === 0 ? "Sem vagas abertas" : quantas === 1 ? "1 vaga aberta" : `${quantas} vagas abertas`}
+                  </span>
                 </span>
+                <span aria-hidden="true" className={estilos.seta}>→</span>
               </Link>
             </li>
           );

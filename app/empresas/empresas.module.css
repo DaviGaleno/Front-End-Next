@@ -29,3 +29,49 @@
   max-width: 50ch;
   margin: 0.75rem 0 0;
 }
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.75rem;
+}
+
+.pagina .cartao {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 100%;
+  padding: 1rem;
+  border: 1px solid var(--color-borda);
+  border-radius: 0.875rem;
+  background: var(--color-superficie);
+  color: var(--color-principal);
+  text-decoration: none;
+}
+
+.pagina .cartao:hover {
+  border-color: var(--color-foco);
+}
+
+.inicial {
+  display: grid;
+  flex: 0 0 2.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 0.625rem;
+  background: var(--empresa-lilas);
+  color: var(--empresa-ameixa);
+  font-weight: 700;
+}
+
+.cartaoTexto {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.seta {
+  color: var(--color-foco);
+}
