@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { listarVagas, listarEmpresas } from "@/lib/api";
+import estilos from "./inicio.module.css";
+
+const descricao = "O Leque de Vagas reúne oportunidades de tecnologia para quem está começando ou mudando de carreira.";
+
+export const metadata: Metadata = { description: descricao };
 
 export default async function Home() {
   const [vagas, empresas] = await Promise.all([listarVagas(), listarEmpresas()]);
@@ -7,20 +13,18 @@ export default async function Home() {
   const paraIniciante = vagas.filter((vaga) => vaga.aceitaIniciante).length;
 
   return (
-    <section>
-      <h1>Vagas de tecnologia para quem está migrando</h1>
+    <div className={estilos.inicio}>
+      <section className={estilos.banner} aria-labelledby="titulo-inicio">
+        <div className={estilos.apresentacao}>
+          <h1 id="titulo-inicio">Encontre sua próxima vaga em tecnologia</h1>
+          <p>{descricao}</p>
+          <Link href="/vagas" className={estilos.primario}>Ver vagas abertas</Link>
+        </div>
+      </section>
       <p>
-        O Leque de Vagas reúne oportunidades de início de carreira em times que
-        aceitam quem está começando. São {vagas.length} vagas abertas de{" "}
-        {empresas.length} empresas, e {paraIniciante} delas não exigem
-        experiência anterior.
+        São {vagas.length} vagas abertas de {empresas.length} empresas, e {paraIniciante} aceitam iniciantes.
       </p>
-
-      <p>
-        <Link href="/vagas">Ver as vagas abertas →</Link>
-        {" · "}
-        <Link href="/empresas">Conhecer as empresas</Link>
-      </p>
-    </section>
+      <p><Link href="/empresas">Conhecer as empresas</Link></p>
+    </div>
   );
 }
