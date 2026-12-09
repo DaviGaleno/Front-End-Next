@@ -10,15 +10,18 @@ import { usuarioAtual } from "@/lib/sessao";
 import type { Estado } from "@/lib/tipos";
 
 export async function criarVaga(_anterior: Estado, dados: FormData): Promise<Estado> {
-  const quem = await usuarioAtual();
   const valores = valoresDe(dados);
+  const quem = await usuarioAtual().catch(() => undefined);
+  if (quem === undefined) {
+    return { ok: false, erros: {}, valores, mensagem: "Não foi possível verificar sua sessão. Tente novamente." };
+  }
   if (!podePublicar(quem)) {
     return { ok: false, erros: {}, valores, mensagem: "Entre com uma conta de empresa para publicar." };
   }
 
   const analise = EsquemaDaVaga.safeParse({ ...valores, empresaSlug: quem.empresaSlug });
   if (!analise.success) {
-    return { ok: false, erros: porCampo(analise.error), valores };
+    return { ok: false, erros: porCampo(analise.error), valores, mensagem: "Confira os campos da vaga." };
   }
 
   const resposta = await guardarVaga({ ...analise.data, autorId: quem.id });
@@ -26,5 +29,5 @@ export async function criarVaga(_anterior: Estado, dados: FormData): Promise<Est
     return { ok: false, erros: resposta.erros, valores, mensagem: resposta.mensagem };
   }
   updateTag("vagas");
-  redirect(`/vagas/${resposta.dado.id}`);
+  redirect(`/vagas/${encodeURIComponent(resposta.dado.id)}`);
 }

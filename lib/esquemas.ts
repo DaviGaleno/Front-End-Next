@@ -1,13 +1,13 @@
 import { z } from "zod";
 
 export const EsquemaDaVaga = z.object({
-  titulo:      z.string().min(5, "O título precisa de pelo menos 5 letras."),
+  titulo:      z.string().trim().min(5, "O título precisa de pelo menos 5 caracteres.").max(120, "Use até 120 caracteres."),
   empresaSlug: z.string().min(1, "Escolha a empresa."),
-  area:        z.string().min(1, "Escolha a área."),
-  senioridade: z.string().min(1, "Escolha a senioridade."),
-  local:       z.string().min(1, "Diga onde é: remoto, híbrido ou a cidade."),
-  descricao:   z.string()
-                .min(80, "Descreva a vaga em pelo menos 80 caracteres.")
+  area:        z.string().trim().min(1, "Informe a área.").max(40, "Use até 40 caracteres."),
+  senioridade: z.string().trim().min(1, "Informe a senioridade.").max(40, "Use até 40 caracteres."),
+  local:       z.string().trim().min(1, "Diga onde é: remoto, híbrido ou a cidade.").max(60, "Use até 60 caracteres."),
+  descricao:   z.string().trim()
+                .min(20, "Descreva a vaga em pelo menos 20 caracteres.")
                 .max(2000, "Passou de 2000 caracteres."),
   aceitaIniciante: z.literal("on").optional().transform((v) => v === "on"),
 });
