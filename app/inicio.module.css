@@ -14,31 +14,9 @@
 }
 
 .banner {
-  display: grid;
-  background: var(--inicio-lilas);
+  background: radial-gradient(ellipse at 100% 0%, var(--inicio-amarelo), transparent 65%), var(--inicio-lilas);
   color: var(--inicio-ameixa);
   border-radius: 1.5rem;
-  overflow: clip;
-}
-
-.ilustracao {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 2;
-  object-fit: cover;
-}
-
-@media (min-width: 640px) {
-  .banner {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  }
-
-  .ilustracao {
-    height: 100%;
-    aspect-ratio: auto;
-    min-height: 0;
-  }
 }
 
 .apresentacao {
@@ -46,7 +24,7 @@
 }
 
 .apresentacao h1 {
-  max-width: 17ch;
+  max-width: 23ch;
   margin: 0;
   font-size: clamp(2rem, 5vw, 3.5rem);
   line-height: 1.08;

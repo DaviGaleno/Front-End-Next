@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import Form from "next/form";
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import Botao from "@/components/ui/Botao";
 import { buscarNumeros, listarEmpresas } from "@/lib/api";
-import banner from "@/public/inicio/banner-vagas.webp";
 import estilos from "./inicio.module.css";
 
 const descricao = "O Leque de Vagas reúne oportunidades de tecnologia para quem está começando ou mudando de carreira.";
@@ -21,12 +19,6 @@ export default function Home() {
           <p>{descricao}</p>
           <Link href="/vagas" className={estilos.primario}>Ver vagas abertas</Link>
         </div>
-        <Image
-          src={banner}
-          alt=""
-          sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 1039px) 42vw, 425px"
-          className={estilos.ilustracao}
-        />
       </section>
       <section className={estilos.busca} aria-labelledby="titulo-busca">
         <h2 id="titulo-busca">Busque uma oportunidade</h2>
