@@ -1,4 +1,5 @@
 import type { Quem } from "@/lib/sessao";
+import type { Vaga } from "@/lib/tipos";
 
 /**
  * AS REGRAS DE QUEM PODE O QUÊ, num arquivo só.
@@ -27,9 +28,9 @@ export function podeCandidatar(quem: Quem | null): quem is Quem {
   return quem?.papel === "candidata";
 }
 
-/** Arquivar: só quem publicou. Vaga sem dono ninguém arquiva. (frente 4) */
-export function podeArquivar(quem: Quem | null, vaga: { autorId: string | null }): boolean {
-  return quem?.papel === "empresa" && vaga.autorId === quem.id;
+/** Só a conta que publicou pode gerenciar a vaga da sua empresa. */
+export function podeGerenciarVaga(quem: Quem | null, vaga: Pick<Vaga, "autorId" | "empresaSlug">): boolean {
+  return podePublicar(quem) && vaga.autorId === quem.id && vaga.empresaSlug === quem.empresaSlug;
 }
 
 /** Desistir de uma candidatura: só a pessoa que se candidatou. (frente 4) */

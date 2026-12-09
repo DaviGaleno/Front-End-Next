@@ -3,11 +3,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { usuarioAtual, type Quem } from "@/lib/sessao";
 import { buscarEmpresa, listarCandidaturasDe, listarVagasDoAutor } from "@/lib/api";
+import AcaoDaVaga from "@/components/AcaoDaVaga";
 import BotaoDeEnviar from "@/components/BotaoDeEnviar";
 import DesistirDaCandidatura from "@/components/DesistirDaCandidatura";
 import { sair } from "./acoes";
 import { desistir } from "./acoes-frente-4";
-import { arquivar } from "@/app/vagas/acoes";
+import { podeGerenciarVaga, podePublicar } from "@/lib/permissoes";
 
 export const metadata: Metadata = { title: "Minha área · Leque de Vagas" };
 
@@ -47,29 +48,50 @@ async function PainelDaEmpresa({ quem }: { quem: Quem }) {
           editar o perfil
         </Link>
       </p>
-      <h2>Suas vagas</h2>
+      <div className="mb-3 mt-6 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="m-0">Suas vagas</h2>
+        {podePublicar(quem) && (
+          <Link
+            href="/vagas/nova"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-borda-campo bg-fundo px-3.5 text-sm font-semibold text-principal no-underline transition-colors hover:bg-superficie"
+          >
+            <span aria-hidden="true" className="text-lg leading-none">+</span>
+            Nova vaga
+          </Link>
+        )}
+      </div>
       {vagas.length === 0 ? (
         <p>
-          Nenhuma vaga publicada por você. <Link href="/vagas/nova">Publicar a primeira</Link>
+          Nenhuma vaga publicada por você.
         </p>
       ) : (
         <ul className="grid gap-3">
           {vagas.map((vaga) => (
             <li key={vaga.id} className={`${CARTAO} flex flex-wrap items-center justify-between gap-2 pr-4`}>
-              <Link href={`/vagas/${vaga.id}`} className={LINK_DO_CARTAO}>
-                <span className="font-semibold">{vaga.titulo}</span>
+              <div className={LINK_DO_CARTAO}>
+                {vaga.arquivada ? <span className="font-semibold">{vaga.titulo}</span> : (
+                  <Link href={`/vagas/${encodeURIComponent(vaga.id)}`} className="font-semibold">
+                    {vaga.titulo}
+                  </Link>
+                )}
                 <span className="block text-sm text-suave">
                   {vaga.arquivada ? "Arquivada" : "Aberta"}
                 </span>
-              </Link>
-              {/* Frente 4 · o botão mora AQUI, e não no mural: o mural é
-                  igual para todo mundo (○), e o botão é de uma pessoa só. */}
-              {!vaga.arquivada && <form action={arquivar} className="pb-3.5 sm:pb-0">
-                <input type="hidden" name="id" value={vaga.id} />
-                <BotaoDeEnviar variante="perigo" enviando="Arquivando…">
-                  Arquivar
-                </BotaoDeEnviar>
-              </form>}
+              </div>
+              {podeGerenciarVaga(quem, vaga) && (
+                <div className="flex flex-wrap items-start gap-2 px-4 pb-3.5 sm:px-0 sm:py-2">
+                  <Link href={`/vagas/${encodeURIComponent(vaga.id)}/editar`} className="px-2 py-2 underline">
+                    Editar
+                  </Link>
+                  <AcaoDaVaga
+                    key={vaga.arquivada ? "desarquivar" : "arquivar"}
+                    id={vaga.id}
+                    titulo={vaga.titulo}
+                    operacao={vaga.arquivada ? "desarquivar" : "arquivar"}
+                  />
+                  <AcaoDaVaga id={vaga.id} titulo={vaga.titulo} operacao="apagar" />
+                </div>
+              )}
             </li>
           ))}
         </ul>

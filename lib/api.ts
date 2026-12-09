@@ -53,7 +53,7 @@ export async function buscarVaga(id: string) {
   return vaga?.arquivada ? undefined : vaga;
 }
 
-export function buscarVagaParaArquivar(id: string) {
+export function buscarVagaParaGerenciar(id: string) {
   return ler<Vaga>(`/vagas/${encodeURIComponent(id)}`);
 }
 
@@ -61,8 +61,16 @@ export function guardarVaga(vaga: VagaEntrada & { autorId: string }) {
   return gravar<Vaga>("POST", "/vagas", vaga);
 }
 
-export function arquivarVaga(id: string) {
-  return gravar<Vaga>("PATCH", `/vagas/${encodeURIComponent(id)}`, { arquivada: true });
+export function editarVaga(id: string, vaga: VagaEntrada) {
+  return gravar<Vaga>("PUT", `/vagas/${encodeURIComponent(id)}`, vaga);
+}
+
+export function definirArquivamentoDaVaga(id: string, arquivada: boolean) {
+  return gravar<Vaga>("PATCH", `/vagas/${encodeURIComponent(id)}`, { arquivada });
+}
+
+export function apagarVaga(id: string) {
+  return gravar<null>("DELETE", `/vagas/${encodeURIComponent(id)}`);
 }
 
 export function listarVagasDoAutor(autorId: string) {

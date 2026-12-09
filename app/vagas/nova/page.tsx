@@ -2,7 +2,8 @@
 import { buscarEmpresa } from "@/lib/api";
 import { podePublicar } from "@/lib/permissoes";
 import { usuarioAtual } from "@/lib/sessao";
-import FormularioDeVaga from "./fomulario";
+import FormularioDeVaga from "@/components/FormularioDeVaga";
+import { criarVaga } from "./acoes";
 
 export default async function NovaVagaPage() {
   const quem = await usuarioAtual();
@@ -14,7 +15,7 @@ export default async function NovaVagaPage() {
     <section>
       <h1>Publicar uma vaga</h1>
       {empresa
-        ? <FormularioDeVaga empresa={empresa.nome} />
+        ? <FormularioDeVaga empresa={empresa.nome} acao={criarVaga} />
         : <p role="alert">A empresa da sua conta não foi encontrada.</p>}
     </section>
   );

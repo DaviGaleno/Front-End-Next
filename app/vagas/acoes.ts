@@ -1,24 +1,34 @@
 ﻿"use server";
 
-import { updateTag } from "next/cache";
-import { EsquemaDeArquivar } from "@/lib/esquemas";
-import { arquivarVaga, buscarVagaParaArquivar } from "@/lib/api";
+import { revalidatePath, updateTag } from "next/cache";
+import { EsquemaDeGerenciarVaga } from "@/lib/esquemas";
+import { apagarVaga, buscarVagaParaGerenciar, definirArquivamentoDaVaga } from "@/lib/api";
 import { usuarioAtual } from "@/lib/sessao";
-import { podeArquivar } from "@/lib/permissoes";
-export async function arquivar(dados: FormData) {
-  const analise = EsquemaDeArquivar.safeParse(Object.fromEntries(dados));
-  if (!analise.success) {
-    throw new Error(analise.error.issues[0]?.message ?? "Vaga inválida.");
+import { podeGerenciarVaga, podePublicar } from "@/lib/permissoes";
+import type { Estado } from "@/lib/tipos";
+
+export async function gerenciarVaga(operacaoSolicitada: string, _anterior: Estado, dados: FormData): Promise<Estado> {
+  const falha = (mensagem: string): Estado => ({ ok: false, erros: {}, valores: {}, mensagem });
+  const analise = EsquemaDeGerenciarVaga.safeParse({ id: dados.get("id"), operacao: operacaoSolicitada });
+  if (!analise.success) return falha("A vaga ou a operação informada é inválida.");
+
+  const { id, operacao } = analise.data;
+  try {
+    const quem = await usuarioAtual();
+    if (!podePublicar(quem)) return falha("Entre como empresa para gerenciar uma vaga.");
+
+    const vaga = await buscarVagaParaGerenciar(id);
+    if (!vaga || !podeGerenciarVaga(quem, vaga)) return falha("Você só pode gerenciar suas próprias vagas.");
+
+    const resultado = operacao === "apagar"
+      ? await apagarVaga(vaga.id)
+      : await definirArquivamentoDaVaga(vaga.id, operacao === "arquivar");
+    if (!resultado.ok) return falha(resultado.mensagem);
+  } catch {
+    return falha("Não foi possível atualizar a vaga. Tente novamente.");
   }
 
-  const [quem, vaga] = await Promise.all([
-    usuarioAtual(),
-    buscarVagaParaArquivar(analise.data.id),
-  ]);
-  if (!vaga || !podeArquivar(quem, { autorId: vaga.autorId ?? null })) return;
-
-  const resultado = await arquivarVaga(vaga.id);
-  if (!resultado.ok) return;
-
   updateTag("vagas");
+  revalidatePath("/painel");
+  return { ok: true, erros: {}, valores: {} };
 }
