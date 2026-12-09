@@ -8,7 +8,7 @@ import BotaoDeEnviar from "@/components/BotaoDeEnviar";
 import DesistirDaCandidatura from "@/components/DesistirDaCandidatura";
 import { sair } from "./acoes";
 import { desistir } from "./acoes-frente-4";
-import { podeGerenciarVaga } from "@/lib/permissoes";
+import { podeGerenciarVaga, podePublicar } from "@/lib/permissoes";
 
 export const metadata: Metadata = { title: "Minha área · Leque de Vagas" };
 
@@ -48,10 +48,21 @@ async function PainelDaEmpresa({ quem }: { quem: Quem }) {
           editar o perfil
         </Link>
       </p>
-      <h2>Suas vagas</h2>
+      <div className="mb-3 mt-6 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="m-0">Suas vagas</h2>
+        {podePublicar(quem) && (
+          <Link
+            href="/vagas/nova"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-borda-campo bg-fundo px-3.5 text-sm font-semibold text-principal no-underline transition-colors hover:bg-superficie"
+          >
+            <span aria-hidden="true" className="text-lg leading-none">+</span>
+            Nova vaga
+          </Link>
+        )}
+      </div>
       {vagas.length === 0 ? (
         <p>
-          Nenhuma vaga publicada por você. <Link href="/vagas/nova">Publicar a primeira</Link>
+          Nenhuma vaga publicada por você.
         </p>
       ) : (
         <ul className="grid gap-3">
