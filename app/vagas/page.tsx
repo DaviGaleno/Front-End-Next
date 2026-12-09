@@ -37,6 +37,14 @@ export default async function Vagas({ searchParams }: { searchParams: BuscaNaUrl
 }
 
 async function ListagemDeVagas({ filtros }: { filtros: FiltrosDeVagas }) {
-  const [vagas, numeros] = await Promise.all([listarVagas(filtros), buscarNumeros()]);
-  return <MuralDeVagas vagas={vagas} filtros={filtros} numeros={numeros} />;
+  const [vagas, numeros] = await Promise.all([
+    listarVagas(filtros),
+    buscarNumeros().catch(() => undefined),
+  ]);
+  const temFiltros = Object.values(filtros).some(Boolean);
+  const vagasParaOpcoes = !numeros && temFiltros
+    ? await listarVagas().catch(() => vagas)
+    : vagas;
+
+  return <MuralDeVagas vagas={vagas} filtros={filtros} numeros={numeros} vagasParaOpcoes={vagasParaOpcoes} />;
 }

@@ -1,7 +1,7 @@
 import Form from "next/form";
 import Link from "next/link";
 import type { FiltrosDeVagas } from "@/lib/api";
-import type { Numeros } from "@/lib/tipos";
+import type { Numeros, Vaga } from "@/lib/tipos";
 import Botao from "./ui/Botao";
 
 function endereco(filtros: FiltrosDeVagas) {
@@ -16,13 +16,14 @@ function endereco(filtros: FiltrosDeVagas) {
 const classeDoChip =
   "rounded-full border border-borda px-3 py-1.5 text-sm text-suave no-underline hover:bg-superficie aria-[current=true]:border-principal aria-[current=true]:font-semibold aria-[current=true]:text-principal";
 
-export default function Filtros({ filtros, numeros }: {
+export default function Filtros({ filtros, numeros, vagasParaOpcoes }: {
   filtros: FiltrosDeVagas;
-  numeros: Numeros;
+  numeros?: Numeros;
+  vagasParaOpcoes: Vaga[];
 }) {
   const grupos = [
-    { chave: "area", nome: "Área", contagens: numeros.porArea },
-    { chave: "senioridade", nome: "Senioridade", contagens: numeros.porSenioridade },
+    { chave: "area", nome: "Área", contagens: numeros?.porArea },
+    { chave: "senioridade", nome: "Senioridade", contagens: numeros?.porSenioridade },
   ] as const;
 
   return (
@@ -45,7 +46,8 @@ export default function Filtros({ filtros, numeros }: {
 
       {grupos.map(({ chave, nome, contagens }) => {
         const atual = filtros[chave];
-        const opcoes = [...new Set([...Object.keys(contagens), ...(atual ? [atual] : [])])]
+        const valores = contagens ? Object.keys(contagens) : vagasParaOpcoes.map((vaga) => vaga[chave]);
+        const opcoes = [...new Set(atual ? [...valores, atual] : valores)]
           .sort((a, b) => a.localeCompare(b, "pt-BR"));
         return (
           <div key={chave} className="grid gap-1">
@@ -57,7 +59,7 @@ export default function Filtros({ filtros, numeros }: {
               {opcoes.map((opcao) => (
                 <Link key={opcao} href={endereco({ ...filtros, [chave]: opcao })} scroll={false} prefetch={false}
                   aria-current={atual === opcao} className={classeDoChip}>
-                  {opcao} ({contagens[opcao] ?? 0})
+                  {opcao}{contagens && ` (${contagens[opcao] ?? 0})`}
                 </Link>
               ))}
             </div>

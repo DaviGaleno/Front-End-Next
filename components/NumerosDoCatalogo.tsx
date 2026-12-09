@@ -1,7 +1,10 @@
 import { buscarNumeros } from "@/lib/api";
 
 export default async function NumerosDoCatalogo() {
-  const numeros = await buscarNumeros();
+  const numeros = await buscarNumeros().catch(() => undefined);
+  if (!numeros) {
+    return <p role="status" className="text-sm text-suave">Contagens do catálogo indisponíveis no momento.</p>;
+  }
 
   return (
     <p className="text-sm text-suave">
