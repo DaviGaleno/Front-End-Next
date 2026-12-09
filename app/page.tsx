@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Form from "next/form";
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import Botao from "@/components/ui/Botao";
-import { listarVagas, listarEmpresas } from "@/lib/api";
+import { buscarNumeros, listarEmpresas } from "@/lib/api";
 import banner from "@/public/inicio/banner-vagas.webp";
 import estilos from "./inicio.module.css";
 
@@ -11,11 +12,7 @@ const descricao = "O Leque de Vagas reúne oportunidades de tecnologia para quem
 
 export const metadata: Metadata = { description: descricao };
 
-export default async function Home() {
-  const [vagas, empresas] = await Promise.all([listarVagas(), listarEmpresas()]);
-
-  const paraIniciante = vagas.filter((vaga) => vaga.aceitaIniciante).length;
-
+export default function Home() {
   return (
     <div className={estilos.inicio}>
       <section className={estilos.banner} aria-labelledby="titulo-inicio">
@@ -45,10 +42,42 @@ export default async function Home() {
           ))}
         </ul>
       </section>
-      <p>
-        São {vagas.length} vagas abertas de {empresas.length} empresas, e {paraIniciante} aceitam iniciantes.
-      </p>
+      <section aria-labelledby="titulo-numeros">
+        <h2 id="titulo-numeros" className={estilos.tituloSecao}>O mural em números</h2>
+        <Suspense fallback={<p role="status" className="text-sm text-suave">Carregando os números do mural…</p>}>
+          <NumerosDaPaginaInicial />
+        </Suspense>
+      </section>
       <p><Link href="/empresas">Conhecer as empresas</Link></p>
     </div>
+  );
+}
+
+async function NumerosDaPaginaInicial() {
+  const [numeros, empresas] = await Promise.allSettled([buscarNumeros(), listarEmpresas()]);
+  const indicadores: { rotulo: string; valor: number }[] = [];
+
+  if (numeros.status === "fulfilled") {
+    indicadores.push(
+      { rotulo: "Vagas abertas", valor: numeros.value.total },
+      { rotulo: "Vagas para iniciantes", valor: numeros.value.aceitamIniciante },
+    );
+  }
+  if (empresas.status === "fulfilled") {
+    indicadores.push({ rotulo: "Empresas cadastradas", valor: empresas.value.length });
+  }
+  if (indicadores.length === 0) {
+    return <p role="status" className="text-sm text-suave">Os números do mural estão indisponíveis no momento.</p>;
+  }
+
+  return (
+    <dl className={estilos.numeros}>
+      {indicadores.map(({ rotulo, valor }) => (
+        <div key={rotulo}>
+          <dt>{rotulo}</dt>
+          <dd>{valor.toLocaleString("pt-BR")}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
