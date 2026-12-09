@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { listarEmpresas, buscarEmpresa, listarVagas } from "@/lib/api";
 import AbasDaEmpresa from "@/components/AbasDaEmpresa";
+import estilos from "../empresas.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -41,8 +43,15 @@ export default async function PaginaDaEmpresa({ params }: Props) {
   const vagasDaEmpresa = vagas.filter((vaga) => vaga.empresaSlug === empresa.slug);
 
   return (
-    <section>
-      <h1>{empresa.nome}</h1>
+    <section className={estilos.pagina}>
+      <nav aria-label="Navegação de empresas">
+        <Link href="/empresas" className={estilos.voltar}>
+          <span aria-hidden="true">←</span> Todas as empresas
+        </Link>
+      </nav>
+      <header className={estilos.banner}>
+        <h1>{empresa.nome}</h1>
+      </header>
 
       {/* AbasDaEmpresa continua cliente, continua com useState("sobre").
           A aula 03 fica inteira de pé: só a origem dos dados mudou. */}
