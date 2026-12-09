@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { listarVagas, listarEmpresas } from "@/lib/api";
+import banner from "@/public/inicio/banner-vagas.webp";
 import estilos from "./inicio.module.css";
 
 const descricao = "O Leque de Vagas reúne oportunidades de tecnologia para quem está começando ou mudando de carreira.";
@@ -20,6 +22,12 @@ export default async function Home() {
           <p>{descricao}</p>
           <Link href="/vagas" className={estilos.primario}>Ver vagas abertas</Link>
         </div>
+        <Image
+          src={banner}
+          alt=""
+          sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 1039px) 42vw, 425px"
+          className={estilos.ilustracao}
+        />
       </section>
       <p>
         São {vagas.length} vagas abertas de {empresas.length} empresas, e {paraIniciante} aceitam iniciantes.
