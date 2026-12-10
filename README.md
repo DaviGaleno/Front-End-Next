@@ -13,9 +13,9 @@ O Leque de Vagas é um mural de oportunidades em tecnologia, pensado para quem e
 | Integrante | Frente |
 | --- | --- |
 | Cinthya Alves | Frente 1 — vagas |
-| João Victor | Frente 2 — empresas |
-| Elyaquim | Frente 3 — pessoas e candidaturas |
-| Davi Galeno | Frente 4 — busca e números |
+| João Victor Dantas Patricio | Frente 2 — empresas |
+| Elyaquim José do Nascimento Neves | Frente 3 — pessoas e candidaturas |
+| Davi Galeno Rocha | Frente 4 — busca e números |
 
 O nome da equipe usado na API é `front-end-next`. Como somos quatro integrantes, cada pessoa ficou responsável por uma frente.
 
