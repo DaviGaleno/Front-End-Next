@@ -1,12 +1,18 @@
 import type { Metadata } from "next";
+import BannerDaPagina from "@/components/BannerDaPagina";
+
 export const metadata: Metadata = {
   title: "Sobre · Leque de Vagas",
 };
 
 export default function Sobre() {
   return (
-    <section>
-      <h1>Sobre o projeto</h1>
+    <section className="grid gap-6 sm:gap-8">
+      <BannerDaPagina
+        titulo="Sobre o Leque de Vagas"
+        descricao="Um mural de oportunidades em tecnologia para quem está começando ou mudando de carreira."
+      />
+      <div>
       <p>
         Este é o projeto de referência do curso Introdução ao Next.js. Ele
         cresce junto com as aulas: a cada semana entra o recurso que foi
@@ -24,6 +30,7 @@ export default function Sobre() {
         dos blocos que buscam, e a diferença entre uma vaga que não existe e
         uma rede que caiu.
       </p>
+      </div>
     </section>
   );
 }
