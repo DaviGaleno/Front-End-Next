@@ -34,6 +34,8 @@ export const EsquemaDaCandidatura = z.object({
     .transform((habilidades) => [...new Set(habilidades)]),
 });
 
+export const EsquemaDoIdDaCandidatura = z.string().trim().min(1, "Candidatura inválida.");
+
 export const EsquemaDeEntrada = z.object({
   email: z.string().trim().pipe(z.email()),
   senha: z.string().min(1).max(72),
