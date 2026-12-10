@@ -5,35 +5,41 @@ import { usuarioAtual } from "@/lib/sessao";
 import { podeCandidatar } from "@/lib/permissoes";
 import { EsquemaDaCandidatura } from "@/lib/esquemas";
 import { porCampo } from "@/lib/formulario";
-import { guardarCandidatura } from "@/lib/api";
-import type { Estado } from "@/lib/tipos";
+import { buscarVagaParaGerenciar, guardarCandidatura } from "@/lib/api";
+import { HABILIDADES_DE_CANDIDATURA, type Estado } from "@/lib/tipos";
 
 export async function enviarCandidatura(
-  estadoAnterior: Estado,
+  id: string,
+  _estadoAnterior: Estado,
   dados: FormData
 ): Promise<Estado> {
-  const quem = await usuarioAtual();
-  if (!podeCandidatar(quem)) {
-    return {
-      ok: false,
-      erros: {},
-      valores: {},
-      mensagem: "Entre como candidata para se candidatar.",
-    };
-  }
-
+  const habilidades = dados.getAll("habilidades");
+  const valores = Object.fromEntries(
+    HABILIDADES_DE_CANDIDATURA.filter((habilidade) => habilidades.includes(habilidade))
+      .map((habilidade) => [habilidade, "on"]),
+  );
+  const falha = (mensagem: string): Estado => ({ ok: false, erros: {}, valores, mensagem });
   const analise = EsquemaDaCandidatura.safeParse({
-    vagaId: dados.get("vagaId"),
-    habilidades: dados.getAll("habilidades").map(String),
+    vagaId: id,
+    habilidades,
   });
 
   if (!analise.success) {
-    return { ok: false, erros: porCampo(analise.error), valores: {} };
+    return { ...falha("Confira os dados da candidatura."), erros: porCampo(analise.error) };
   }
+
+  const quem = await usuarioAtual().catch(() => undefined);
+  if (quem === undefined) return falha("Não foi possível verificar sua sessão. Tente novamente.");
+  if (!podeCandidatar(quem)) return falha("Entre como candidata para se candidatar.");
+
+  const vaga = await buscarVagaParaGerenciar(analise.data.vagaId).catch(() => null);
+  if (vaga === null) return falha("Não foi possível consultar a vaga. Tente novamente.");
+  if (!vaga || vaga.arquivada) return falha("Esta vaga não está disponível para candidaturas.");
 
   const resposta = await guardarCandidatura(
     {
       ...analise.data,
+      vagaId: vaga.id,
       nome: quem.nome,
       email: quem.email,
     },
@@ -41,14 +47,9 @@ export async function enviarCandidatura(
   );
 
   if (!resposta.ok) {
-    return {
-      ok: false,
-      erros: resposta.erros ?? {},
-      valores: {},
-      mensagem: resposta.mensagem,
-    };
+    return { ...falha(resposta.mensagem), erros: resposta.erros };
   }
 
-  revalidatePath("/vagas/" + analise.data.vagaId);
+  revalidatePath("/painel");
   return { ok: true, erros: {}, valores: {}, mensagem: "Candidatura enviada!" };
 }

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { HABILIDADES_DE_CANDIDATURA } from "@/lib/tipos";
 
 export const EsquemaDaVaga = z.object({
   titulo:      z.string().trim().min(5, "O título precisa de pelo menos 5 caracteres.").max(120, "Use até 120 caracteres."),
@@ -26,8 +27,11 @@ export const EsquemaDeGerenciarVaga = z.object({
 });
 
 export const EsquemaDaCandidatura = z.object({
-  vagaId: z.string("Vaga não informada.").min(1, "Vaga não informada."),
-  habilidades: z.array(z.string()).min(1, "Escolha ao menos uma habilidade."),
+  vagaId: EsquemaDoIdDaVaga,
+  habilidades: z.array(z.enum(HABILIDADES_DE_CANDIDATURA, "Selecione uma habilidade da lista."))
+    .min(1, "Escolha ao menos uma habilidade.")
+    .max(HABILIDADES_DE_CANDIDATURA.length, "Escolha apenas as habilidades da lista.")
+    .transform((habilidades) => [...new Set(habilidades)]),
 });
 
 export const EsquemaDeEntrada = z.object({

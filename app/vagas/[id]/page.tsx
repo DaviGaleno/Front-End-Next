@@ -6,6 +6,8 @@ import { listarVagas, buscarVaga } from "@/lib/api";
 import BotaoCopiarLink from "@/components/BotaoCopiarLink";
 import DescricaoDaVaga from "@/components/DescricaoDaVaga";
 import FormularioDeCandidatura from "@/components/FormularioDeCandidatura";
+import { podeCandidatar } from "@/lib/permissoes";
+import { usuarioAtual } from "@/lib/sessao";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -32,6 +34,7 @@ export default async function PaginaDaVaga({ params }: Props) {
   const vaga = await buscarVaga(id);
 
   if (!vaga) notFound();
+  const quem = await usuarioAtual();
 
   return (
     <article className="vaga">
@@ -54,7 +57,13 @@ export default async function PaginaDaVaga({ params }: Props) {
       <DescricaoDaVaga texto={vaga.descricao} />
 
       <h2>Candidatar-se</h2>
-      <FormularioDeCandidatura vaga={vaga} />
+      {podeCandidatar(quem) ? (
+        <FormularioDeCandidatura vagaId={vaga.id} empresa={vaga.empresa} />
+      ) : quem ? (
+        <p>Somente contas de candidata podem se candidatar.</p>
+      ) : (
+        <p><Link href="/entrar">Entre</Link> ou <Link href="/cadastro">crie uma conta de candidata</Link> para se candidatar.</p>
+      )}
 
       <p>
         <Link href="/vagas">← todas as vagas</Link>

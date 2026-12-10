@@ -47,6 +47,8 @@ export type Estado = {
 
 export const ESTADO_INICIAL: Estado = { ok: false, erros: {}, valores: {} };
 
+export const HABILIDADES_DE_CANDIDATURA = ["HTML", "CSS", "JavaScript", "React", "SQL"] as const;
+
 export type Candidatura = {
   id: string;
   vagaId: string;

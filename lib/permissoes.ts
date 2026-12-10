@@ -24,7 +24,7 @@ export function podeEditarEmpresa(quem: Quem | null, slug: string): boolean {
 }
 
 /** Candidatar-se: só quem entrou como candidata. (frente 3) */
-export function podeCandidatar(quem: Quem | null): quem is Quem {
+export function podeCandidatar(quem: Quem | null): quem is Quem & { papel: "candidata" } {
   return quem?.papel === "candidata";
 }
 
