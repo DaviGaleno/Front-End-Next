@@ -1,0 +1,49 @@
+.cartao {
+  --espaco-entrar: clamp(1.25rem, 5vw, 2rem);
+  max-width: 30rem;
+  margin-inline: auto;
+  border: 1px solid var(--color-borda);
+  border-radius: 1.25rem;
+  background: var(--color-fundo);
+}
+
+.banner {
+  padding: var(--espaco-entrar);
+  border-radius: 1.2rem 1.2rem 0 0;
+  background: radial-gradient(ellipse at top right, #fff0bc, transparent 70%), #f1e9ff;
+  color: #30174c;
+}
+
+.banner h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 6vw, 2.375rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.banner p {
+  margin: 0.75rem 0 0;
+}
+
+.formulario {
+  padding: var(--espaco-entrar);
+}
+
+.formulario button[type="submit"] {
+  min-height: 2.75rem;
+  border-color: #553184;
+  background: #553184;
+  color: #fff;
+  font-weight: 650;
+}
+
+.formulario button[type="submit"]:enabled:hover {
+  background: #3f2266;
+}
+
+.rodape {
+  padding: 0.875rem var(--espaco-entrar);
+  border-top: 1px solid var(--color-borda);
+  text-align: center;
+}
