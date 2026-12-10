@@ -48,3 +48,5 @@ export const EsquemaDoCadastro = z.object({
     .min(8, "A senha precisa de pelo menos 8 caracteres.")
     .max(72, "A senha pode ter no máximo 72 caracteres."),
 });
+
+export const EsquemaDeExclusaoDaConta = z.literal("apagar");

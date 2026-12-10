@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { usuarioAtual, type Quem } from "@/lib/sessao";
 import { buscarEmpresa, listarCandidaturasDe, listarVagasDoAutor } from "@/lib/api";
 import AcaoDaVaga from "@/components/AcaoDaVaga";
+import ApagarConta from "@/components/ApagarConta";
 import BannerDaPagina from "@/components/BannerDaPagina";
 import DesistirDaCandidatura from "@/components/DesistirDaCandidatura";
 import SairDaConta from "@/components/SairDaConta";
@@ -31,7 +32,10 @@ export default async function Painel() {
       ) : (
         <PainelDaCandidata quem={quem} />
       )}
-      <div className="border-t border-borda pt-4"><SairDaConta /></div>
+      <div className="flex flex-wrap items-start gap-3 border-t border-borda pt-4">
+        <SairDaConta />
+        {quem.papel === "candidata" && <ApagarConta />}
+      </div>
     </section>
   );
 }

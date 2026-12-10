@@ -132,3 +132,7 @@ export function verificarCredenciais(credenciais: { email: string; senha: string
 export function buscarPessoa(id: string) {
   return ler<Pessoa>(`/pessoas/${encodeURIComponent(id)}`);
 }
+
+export function apagarPessoa(id: string) {
+  return gravar<null>("DELETE", `/pessoas/${encodeURIComponent(id)}`);
+}
