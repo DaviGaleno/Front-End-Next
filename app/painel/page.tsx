@@ -13,9 +13,8 @@ import { podeGerenciarVaga, podePublicar } from "@/lib/permissoes";
 
 export const metadata: Metadata = { title: "Minha área · Leque de Vagas" };
 
-// O mesmo desenho do CardDeVaga do passo 2: quem já viu o mural reconhece.
-const CARTAO = "rounded-xl border border-borda transition-colors hover:border-borda-campo";
-const LINK_DO_CARTAO = "block px-4 py-3.5 no-underline";
+const CARTAO = "rounded-xl border border-borda bg-superficie p-4";
+const TITULO_CARTAO = "break-words font-semibold text-principal";
 
 export default async function Painel() {
   const quem = await usuarioAtual();
@@ -47,21 +46,21 @@ async function PainelDaEmpresa({ quem }: { quem: Quem }) {
     listarVagasDoAutor(quem.id),
   ]);
   return (
-    <>
+    <section aria-labelledby="titulo-vagas-painel" className="grid gap-3">
       {empresa ? (
-        <p className="text-sm text-suave">
+        <p className="m-0 text-sm text-suave">
           Você publica pela {empresa.nome} ·{" "}
-          <Link href={`/empresas/${encodeURIComponent(empresa.slug)}/editar`} className="text-principal">
+          <Link href={`/empresas/${encodeURIComponent(empresa.slug)}/editar`} className="font-semibold text-foco">
             Editar perfil
           </Link>
         </p>
-      ) : <p className="text-sm text-suave">O perfil da empresa não está disponível.</p>}
-      <div className="mb-3 mt-6 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="m-0">Suas vagas</h2>
+      ) : <p className="m-0 text-sm text-suave">O perfil da empresa não está disponível.</p>}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="titulo-vagas-painel" className="m-0">Suas vagas</h2>
         {podePublicar(quem) && (
           <Link
             href="/vagas/nova"
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-borda-campo bg-fundo px-3.5 text-sm font-semibold text-principal no-underline transition-colors hover:bg-superficie"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#553184] px-3.5 text-sm font-semibold text-white no-underline transition-colors hover:bg-[#3f2266]"
           >
             <span aria-hidden="true" className="text-lg leading-none">+</span>
             Nova vaga
@@ -69,25 +68,27 @@ async function PainelDaEmpresa({ quem }: { quem: Quem }) {
         )}
       </div>
       {vagas.length === 0 ? (
-        <p>
+        <p className={`${CARTAO} m-0 text-suave`}>
           Nenhuma vaga publicada por você.
         </p>
       ) : (
         <ul className="grid gap-3">
           {vagas.map((vaga) => (
-            <li key={vaga.id} className={`${CARTAO} flex flex-wrap items-center justify-between gap-2 pr-4`}>
-              <div className={LINK_DO_CARTAO}>
-                {vaga.arquivada ? <span className="font-semibold">{vaga.titulo}</span> : (
-                  <Link href={`/vagas/${encodeURIComponent(vaga.id)}`} className="font-semibold">
+            <li key={vaga.id} className={`${CARTAO} grid gap-3`}>
+              <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                {vaga.arquivada ? <span className={TITULO_CARTAO}>{vaga.titulo}</span> : (
+                  <Link href={`/vagas/${encodeURIComponent(vaga.id)}`} className={TITULO_CARTAO}>
                     {vaga.titulo}
                   </Link>
                 )}
-                <span className="block text-sm text-suave">
+                <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${vaga.arquivada
+                  ? "bg-fundo text-suave"
+                  : "bg-sucesso-fundo text-sucesso"}`}>
                   {vaga.arquivada ? "Arquivada" : "Aberta"}
                 </span>
               </div>
               {podeGerenciarVaga(quem, vaga) && (
-                <div className="flex flex-wrap items-start gap-2 px-4 pb-3.5 sm:px-0 sm:py-2">
+                <div className="flex flex-wrap items-start gap-2 border-t border-borda pt-3">
                   <Link href={`/vagas/${encodeURIComponent(vaga.id)}/editar`} className="px-2 py-2 underline">
                     Editar
                   </Link>
@@ -104,7 +105,7 @@ async function PainelDaEmpresa({ quem }: { quem: Quem }) {
           ))}
         </ul>
       )}
-    </>
+    </section>
   );
 }
 
@@ -112,20 +113,20 @@ async function PainelDaEmpresa({ quem }: { quem: Quem }) {
 async function PainelDaCandidata({ quem }: { quem: Quem }) {
   const candidaturas = await listarCandidaturasDe(quem.id);
   return (
-    <>
-      <h2>Suas candidaturas</h2>
+    <section aria-labelledby="titulo-candidaturas-painel" className="grid gap-3">
+      <h2 id="titulo-candidaturas-painel" className="m-0">Suas candidaturas</h2>
       {candidaturas.length === 0 ? (
-        <p>
-          Nenhuma ainda. <Link href="/vagas">Ver as vagas</Link>
+        <p className={`${CARTAO} m-0 text-suave`}>
+          Nenhuma candidatura enviada. <Link href="/vagas" className="font-semibold text-foco">Ver vagas</Link>
         </p>
       ) : (
         <ul className="grid gap-3">
           {candidaturas.map((c) => (
             <li key={c.id} className={`${CARTAO} flex flex-wrap items-center justify-between gap-2`}>
-              <div className={LINK_DO_CARTAO}>
+              <div className="min-w-0">
                 {c.vaga ? (
-                  <Link href={`/vagas/${c.vaga.id}`} className="font-semibold">{c.vaga.titulo}</Link>
-                ) : <span className="font-semibold">Vaga indisponível</span>}
+                  <Link href={`/vagas/${encodeURIComponent(c.vaga.id)}`} className={TITULO_CARTAO}>{c.vaga.titulo}</Link>
+                ) : <span className={TITULO_CARTAO}>Vaga indisponível</span>}
                 <span className="block text-sm text-suave">
                   Enviada em {new Date(c.enviadaEm).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}
                 </span>
@@ -138,6 +139,6 @@ async function PainelDaCandidata({ quem }: { quem: Quem }) {
           ))}
         </ul>
       )}
-    </>
+    </section>
   );
 }
