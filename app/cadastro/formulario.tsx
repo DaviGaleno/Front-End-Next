@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import { cadastrar } from "./acoes";
 import BotaoDeEnviar from "@/components/BotaoDeEnviar";
 import Campo from "@/components/ui/Campo";
@@ -9,6 +10,15 @@ import { ESTADO_INICIAL } from "@/lib/tipos";
 export default function FormularioDeCadastro() {
   const [estado, acaoDoForm] = useActionState(cadastrar, ESTADO_INICIAL);
   const { valores, erros } = estado;
+
+  if (estado.ok) {
+    return (
+      <div className="grid gap-3">
+        <p role="status" className="m-0 text-sucesso">{estado.mensagem}</p>
+        <Link href="/entrar" className="font-semibold text-foco">Entrar</Link>
+      </div>
+    );
+  }
 
   return (
     <form action={acaoDoForm} className="grid max-w-sm gap-4" noValidate>

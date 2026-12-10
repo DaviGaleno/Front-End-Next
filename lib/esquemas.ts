@@ -32,6 +32,8 @@ export const EsquemaDaCandidatura = z.object({
 
 export const EsquemaDoCadastro = z.object({
   nome: z.string("Diga o seu nome completo.").trim().min(3, "Diga o seu nome completo."),
-  email: z.email("Esse e-mail não parece válido."),
-  senha: z.string("A senha precisa de pelo menos 8 caracteres.").min(8, "A senha precisa de pelo menos 8 caracteres."),
+  email: z.string().trim().pipe(z.email("Esse e-mail não parece válido.")),
+  senha: z.string("A senha precisa de pelo menos 8 caracteres.")
+    .min(8, "A senha precisa de pelo menos 8 caracteres.")
+    .max(72, "A senha pode ter no máximo 72 caracteres."),
 });

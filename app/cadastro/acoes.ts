@@ -1,21 +1,25 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { signIn } from "@/auth";
 import { EsquemaDoCadastro } from "@/lib/esquemas";
-import { porCampo, valoresDe } from "@/lib/formulario";
+import { porCampo } from "@/lib/formulario";
 import { guardarPessoa } from "@/lib/api";
 import type { Estado } from "@/lib/tipos";
 
 export async function cadastrar(
-  estadoAnterior: Estado,
+  _estadoAnterior: Estado,
   dados: FormData
 ): Promise<Estado> {
-  const valores = valoresDe(dados);
-  delete valores.senha;
+  const dadosDoCadastro = { nome: dados.get("nome"), email: dados.get("email"), senha: dados.get("senha") };
+  const camposPublicos = {
+    nome: typeof dadosDoCadastro.nome === "string" ? dadosDoCadastro.nome : "",
+    email: typeof dadosDoCadastro.email === "string" ? dadosDoCadastro.email : "",
+  };
 
-  const analise = EsquemaDoCadastro.safeParse(Object.fromEntries(dados));
+  const analise = EsquemaDoCadastro.safeParse(dadosDoCadastro);
   if (!analise.success) {
-    return { ok: false, erros: porCampo(analise.error), valores };
+    return { ok: false, erros: porCampo(analise.error), valores: camposPublicos, mensagem: "Confira os campos do cadastro." };
   }
 
   const resposta = await guardarPessoa({
@@ -27,16 +31,26 @@ export async function cadastrar(
     return {
       ok: false,
       erros: resposta.erros ?? {},
-      valores,
+      valores: camposPublicos,
       mensagem: resposta.mensagem,
     };
   }
 
-  await signIn("credentials", {
-    email: analise.data.email,
-    senha: analise.data.senha,
-    redirectTo: "/painel",
-  });
+  try {
+    await signIn("credentials", {
+      email: analise.data.email,
+      senha: analise.data.senha,
+      redirect: false,
+      redirectTo: "/painel",
+    });
+  } catch {
+    return {
+      ok: true,
+      erros: {},
+      valores: {},
+      mensagem: "Sua conta foi criada. Entre com seu e-mail e sua senha.",
+    };
+  }
 
-  return { ok: true, erros: {}, valores: {} };
+  redirect("/painel");
 }
