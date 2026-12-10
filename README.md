@@ -23,7 +23,7 @@ O nome da equipe usado na API é `front-end-next`. Como somos quatro integrantes
 
 - Mostra vagas abertas e permite buscar e filtrar por área, senioridade e vagas que aceitam iniciantes. Os filtros ficam na URL, então dá para compartilhar uma busca.
 - Permite criar uma conta de candidata, entrar e sair. As contas criadas pelo formulário começam com o papel de candidata.
-- Permite que uma pessoa candidata envie uma candidatura, consulte as próprias candidaturas no painel e desista delas.
+- Permite que uma pessoa candidata envie uma candidatura, consulte as próprias candidaturas no painel, desista delas e apague a própria conta após confirmar a ação.
 - Permite que uma conta de empresa publique e edite vagas, arquive ou desarquive as próprias vagas e apague uma vaga com confirmação.
 - Mostra as vagas da empresa no painel e permite editar o perfil da empresa.
 - Tem páginas públicas de vagas, empresas e informações do projeto.
@@ -70,13 +70,13 @@ Os dados de vagas, empresas, pessoas e candidaturas vêm da API do Leque de Vaga
 
 A autenticação é feita com Auth.js e credenciais verificadas pela API. As alterações de dados são feitas por Server Actions e os formulários validam os dados com Zod. As permissões também são conferidas no servidor: por exemplo, uma conta de empresa só pode gerenciar as vagas que publicou, e uma candidata só pode desistir da própria candidatura.
 
-## Decisões e pontos em aberto
+## Decisões e aprendizados
 
 Centralizamos as chamadas da API em um arquivo para não espalhar requisições pelas páginas. Também deixamos busca e filtros na URL, porque assim a pessoa consegue recarregar ou compartilhar os resultados. Nas ações de alteração, a validação e a checagem de permissão acontecem no servidor, não só na interface.
 
-Durante o desenvolvimento, tivemos dificuldade para configurar o `AUTH_SECRET` na Vercel. Depois de ajustar a variável de ambiente, o site voltou a funcionar publicado. Também tivemos problemas quando juntamos as alterações de várias frentes e algumas partes do projeto pararam de funcionar. A equipe foi corrigindo os conflitos e integrando as mudanças até conseguir seguir com o desenvolvimento.
+Na frente de candidaturas, a candidata consegue apagar a própria conta pelo painel, com confirmação. As regras também são verificadas no servidor: só uma candidata pode se candidatar a uma vaga aberta, e só a pessoa dona da candidatura pode desistir dela. O cadastro de empresas pelo site não faz parte do fluxo; para testar o perfil de empresa, usamos as contas de exemplo fornecidas pela API.
 
-A frente 3 ainda está sendo finalizada; no estado atual do projeto, falta a opção de apagar a própria conta de candidata. Vamos atualizar este README quando essa funcionalidade estiver implementada e conferida. O cadastro de empresas pelo site não faz parte do fluxo: para testar o perfil de empresa, usamos as contas de exemplo fornecidas pela API.
+Durante o desenvolvimento, tivemos dificuldade para configurar o `AUTH_SECRET` na Vercel. Depois de ajustar a variável de ambiente, o site voltou a funcionar publicado. Também tivemos problemas quando juntamos as alterações de várias frentes e algumas partes do projeto pararam de funcionar. A equipe foi corrigindo esses problemas e integrando as mudanças para que as frentes funcionassem juntas.
 
 ## Publicação
 
