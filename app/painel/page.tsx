@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { usuarioAtual, type Quem } from "@/lib/sessao";
 import { buscarEmpresa, listarCandidaturasDe, listarVagasDoAutor } from "@/lib/api";
 import AcaoDaVaga from "@/components/AcaoDaVaga";
+import BannerDaPagina from "@/components/BannerDaPagina";
 import BotaoDeEnviar from "@/components/BotaoDeEnviar";
 import DesistirDaCandidatura from "@/components/DesistirDaCandidatura";
 import { sair } from "./acoes";
@@ -20,14 +21,19 @@ export default async function Painel() {
   const quem = await usuarioAtual();
   if (!quem) redirect("/entrar");
   return (
-    <section>
-      <h1>Olá, {quem.nome}</h1>
+    <section className="grid gap-6 sm:gap-8">
+      <BannerDaPagina
+        titulo={`Olá, ${quem.nome}`}
+        descricao={quem.papel === "empresa"
+          ? "Gerencie as vagas que você publicou e acesse o perfil da sua empresa."
+          : "Acompanhe as vagas para as quais você se candidatou."}
+      />
       {quem.papel === "empresa" ? (
         <PainelDaEmpresa quem={quem} />
       ) : (
         <PainelDaCandidata quem={quem} />
       )}
-      <form action={sair} className="mt-8">
+      <form action={sair} className="border-t border-borda pt-4">
         <BotaoDeEnviar variante="secundario" enviando="Saindo…">Sair</BotaoDeEnviar>
       </form>
     </section>
