@@ -1,9 +1,7 @@
 ﻿import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import { z } from "zod";
 import { verificarCredenciais } from "@/lib/api";
-
-const credenciais = z.object({ email: z.email(), senha: z.string().min(1).max(72) });
+import { EsquemaDeEntrada } from "@/lib/esquemas";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   pages: { signIn: "/entrar" },
@@ -12,7 +10,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     Credentials({
       credentials: { email: {}, senha: { type: "password" } },
       async authorize(dados) {
-        const validacao = credenciais.safeParse(dados);
+        const validacao = EsquemaDeEntrada.safeParse(dados);
         if (!validacao.success) return null;
         const resposta = await verificarCredenciais(validacao.data);
         if (!resposta.ok) {

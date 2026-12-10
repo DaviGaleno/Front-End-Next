@@ -5,9 +5,8 @@ import { usuarioAtual, type Quem } from "@/lib/sessao";
 import { buscarEmpresa, listarCandidaturasDe, listarVagasDoAutor } from "@/lib/api";
 import AcaoDaVaga from "@/components/AcaoDaVaga";
 import BannerDaPagina from "@/components/BannerDaPagina";
-import BotaoDeEnviar from "@/components/BotaoDeEnviar";
 import DesistirDaCandidatura from "@/components/DesistirDaCandidatura";
-import { sair } from "./acoes";
+import SairDaConta from "@/components/SairDaConta";
 import { desistir } from "./acoes-frente-4";
 import { podeGerenciarVaga, podePublicar } from "@/lib/permissoes";
 
@@ -32,9 +31,7 @@ export default async function Painel() {
       ) : (
         <PainelDaCandidata quem={quem} />
       )}
-      <form action={sair} className="border-t border-borda pt-4">
-        <BotaoDeEnviar variante="secundario" enviando="Saindo…">Sair</BotaoDeEnviar>
-      </form>
+      <div className="border-t border-borda pt-4"><SairDaConta /></div>
     </section>
   );
 }

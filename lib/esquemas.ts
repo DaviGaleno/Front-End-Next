@@ -30,6 +30,11 @@ export const EsquemaDaCandidatura = z.object({
   habilidades: z.array(z.string()).min(1, "Escolha ao menos uma habilidade."),
 });
 
+export const EsquemaDeEntrada = z.object({
+  email: z.string().trim().pipe(z.email()),
+  senha: z.string().min(1).max(72),
+});
+
 export const EsquemaDoCadastro = z.object({
   nome: z.string("Diga o seu nome completo.").trim().min(3, "Diga o seu nome completo."),
   email: z.string().trim().pipe(z.email("Esse e-mail não parece válido.")),
